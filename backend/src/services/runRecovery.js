@@ -1,11 +1,16 @@
 'use strict';
+const { videoModels: dec06VideoModels, ben } = require('../providers/dec06Media');
+const happyWan = require('../shared/happyWanContract.json');
 const nov19=require('../shared/nov19ModelsContract.json');
 
 const { minimumProviderMediaPollCount } = require('../providers/providerTimeoutPolicy');
 const viduQ4Models = new Set(require('../shared/nb21FluxViduQ4Contract.json').viduQ4.models);
 const nbDoubao = require('../shared/nbLowpriceDoubaoContract.json');
+const seedTts3 = require('../shared/seedTts3Contract.json');
+const dec02 = require('../providers/dec02Media');
 const motionVideo = require('../shared/motionVideoContract.json');
 const klingV4 = require('../shared/klingV4Contract.json');
+const midjourneyNz = require('../shared/midjourneyNzVersionContract.json');
 
 const ACTIVE_STATUSES = new Set(['queued', 'running', 'polling']);
 const RECOVERY_KINDS = new Set([
@@ -21,7 +26,7 @@ const RECOVERY_KINDS = new Set([
   'upscaler',
   'fashvsr',
   'vosr2',
-  'h3-lowprice', 'heygen', 'muse', 'topaz',
+  'h3-lowprice', 'heygen', 'magi', 'happywan', 'media-dec06', 'muse', 'topaz',
   'motion',
   'animate',
   'vidu',
@@ -29,6 +34,7 @@ const RECOVERY_KINDS = new Set([
   'suno',
   'image',
   'mj',
+  'midjourney-nz',
   'video',
   'image-fal',
   'video-fal',
@@ -102,7 +108,10 @@ function normalizeRunRecoveryDescriptor(value) {
     pollIntervalMs,
     maxPolls: Math.min(7200, minimumProviderMediaPollCount(pollIntervalMs, value.maxPolls || 1200)),
   };
+  if (kind === 'happywan' && !happyWan.models.includes(descriptor.model)) return null;
+  if (kind === 'media-dec06' && !dec06VideoModels.includes(descriptor.model)) return null;
   if (kind === 'motion' && (!descriptor.connectionRef || !motionVideo.models.includes(descriptor.model))) return null;
+  if (kind === 'midjourney-nz' && !midjourneyNz.versionedActions.includes(descriptor.model)) return null;
   if (kind === 'suno') return descriptor.taskIds.length ? descriptor : null;
   if (kind === 'image-fal' || kind === 'video-fal') {
     return descriptor.requestId && (descriptor.responseUrl || descriptor.endpoint) ? descriptor : null;
@@ -145,8 +154,8 @@ function recoveryRequest(baseUrl, descriptor) {
   const taskId = encodeURIComponent(descriptor.taskId || '');
   if (descriptor.kind === 'runninghub') return get(`/api/proxy/runninghub/query?taskId=${taskId}&site=${encodeURIComponent(descriptor.site || 'cn')}`);
   if (descriptor.kind === 'seedance') return get(`/api/proxy/seedance/query?taskId=${taskId}&taskProvider=${encodeURIComponent(descriptor.taskProvider || 'seedance-nz')}`);
-  if (descriptor.kind === 'seedream-nz') return get(`/api/proxy/image/seedance-nz/status/${taskId}`);
-  if (descriptor.kind === 'model3d') return get(`/api/proxy/3d/seedance-nz/status/${taskId}${(descriptor.model==='miora-3d'||require('../providers/tripo3d').MODELS.includes(descriptor.model)) ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
+  if (descriptor.kind === 'seedream-nz') return get(`/api/proxy/image/seedance-nz/status/${taskId}${[ben.model, require('../shared/banana3BudgetContract.json').layers].includes(descriptor.model) ? '?model=' + encodeURIComponent(descriptor.model) : ''}`);
+  if (descriptor.kind === 'model3d') return get(`/api/proxy/3d/seedance-nz/status/${taskId}${(descriptor.model==='miora-3d'||require('../providers/tripo3d').MODELS.includes(descriptor.model)||dec02.model3d.includes(descriptor.model)) ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
   if (descriptor.kind === 'wan') return get(`/api/proxy/video/wan/status/${taskId}`);
   if (descriptor.kind === 'happyhorse') return get(`/api/proxy/video/happyhorse/status/${taskId}`);
   if (descriptor.kind === 'hailuo') return get(`/api/proxy/video/hailuo/status/${taskId}${descriptor.model ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
@@ -156,6 +165,9 @@ function recoveryRequest(baseUrl, descriptor) {
   if (descriptor.kind === 'fashvsr') return get(`/api/proxy/video/fashvsr/status/${taskId}`);
   if (descriptor.kind === 'vosr2') return get(`/api/proxy/video/vosr2/status/${taskId}`);
   if (descriptor.kind === 'h3-lowprice') return get(`/api/proxy/video/h3-lowprice/status/${taskId}?model=${encodeURIComponent(descriptor.model)}`);
+  if (descriptor.kind === 'media-dec06') return get(`/api/proxy/video/media-dec06/status/${taskId}?model=${encodeURIComponent(descriptor.model)}`);
+  if (descriptor.kind === 'happywan') return get(`/api/proxy/video/happywan/status/${taskId}?model=${encodeURIComponent(descriptor.model)}`);
+  if (descriptor.kind === 'magi') return get(`/api/proxy/video/magi/status/${taskId}?model=${encodeURIComponent(descriptor.model)}`);
   if (descriptor.kind === 'heygen')return get(`/api/proxy/video/heygen/status/${taskId}?model=${encodeURIComponent(descriptor.model)}`);
   if (descriptor.kind === 'muse') return get(`/api/proxy/video/muse/status/${taskId}`);
   if (descriptor.kind === 'topaz') return get(`/api/proxy/video/topaz/status/${taskId}`);
@@ -164,15 +176,17 @@ function recoveryRequest(baseUrl, descriptor) {
   if (descriptor.kind === 'vidu') return get(`/api/proxy/video/vidu/status/${taskId}${viduQ4Models.has(descriptor.model) ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
   if (descriptor.kind === 'seed-audio') {
     const query = new URLSearchParams();
-    if ([...nov19.audio.models,nbDoubao.audio.cloneModel, nbDoubao.audio.iclModel].includes(descriptor.model)) query.set('model', descriptor.model);
-    if ((nov19.audio.models.includes(descriptor.model) || descriptor.model === nbDoubao.audio.iclModel) && descriptor.outputFormat === 'pcm') {
-      query.set('outputFormat', 'pcm'); query.set('sampleRate', descriptor.sampleRate || '24000');if(descriptor.channels)query.set('channels',descriptor.channels);
+    const seed15 = dec02.audioModels.includes(descriptor.model);
+    if (seed15 || [...nov19.audio.models,seedTts3.model,nbDoubao.audio.cloneModel, nbDoubao.audio.iclModel].includes(descriptor.model)) query.set('model', descriptor.model);
+    if ((seed15 || nov19.audio.models.includes(descriptor.model) || descriptor.model === nbDoubao.audio.iclModel) && descriptor.outputFormat === 'pcm') {
+      query.set('outputFormat', 'pcm'); query.set('sampleRate', descriptor.sampleRate || (seed15 ? '44100' : '24000'));if(descriptor.channels)query.set('channels',descriptor.channels);
     }
     return get(`/api/proxy/audio/seed-audio/status/${taskId}${query.size ? `?${query}` : ''}`);
   }
   if (descriptor.kind === 'suno') return get(`/api/proxy/audio/query?clipIds=${encodeURIComponent(descriptor.taskIds.join(','))}&saveLocal=true`);
   if (descriptor.kind === 'image') return get(`/api/proxy/image/status/${taskId}${descriptor.model ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
   if (descriptor.kind === 'mj') return get(`/api/proxy/mj/task/${taskId}?speed=${encodeURIComponent(descriptor.speed || 'fast')}`);
+  if (descriptor.kind === 'midjourney-nz') return get(`/api/proxy/image/seedance-nz/midjourney/status/${taskId}`);
   if (descriptor.kind === 'video') return get(`/api/proxy/video/query?taskId=${taskId}${descriptor.model ? `&model=${encodeURIComponent(descriptor.model)}` : ''}`);
   if (descriptor.kind === 'image-fal') return post('/api/proxy/image/fal/query', descriptor);
   if (descriptor.kind === 'video-fal') return post('/api/proxy/video/fal/query', descriptor);
@@ -189,7 +203,7 @@ function normalizedState(value) {
 function outputKindForDescriptor(descriptor) {
   if (descriptor.kind==='model3d')return 'model3d';
   if (descriptor.kind === 'seed-audio' || descriptor.kind === 'suno') return 'audio';
-  if (['seedance', 'wan', 'happyhorse', 'hailuo', 'flux3', 'kling', 'upscaler', 'fashvsr', 'vosr2', 'h3-lowprice', 'heygen', 'muse', 'topaz', 'motion', 'animate', 'vidu', 'video', 'video-fal'].includes(descriptor.kind)) return 'video';
+  if (['seedance', 'wan', 'happyhorse', 'hailuo', 'flux3', 'kling', 'upscaler', 'fashvsr', 'vosr2', 'h3-lowprice', 'heygen', 'magi', 'happywan', 'media-dec06', 'muse', 'topaz', 'motion', 'animate', 'vidu', 'video', 'video-fal'].includes(descriptor.kind)) return 'video';
   return 'image';
 }
 
@@ -231,6 +245,18 @@ function normalizeRecoveryPayload(payload, descriptor) {
     data?.audioUrl,
     ...(Array.isArray(data?.tracks) ? data.tracks.map((track) => track?.audioUrl) : []),
   ].map((item) => boundedText(item, 16384)).filter(Boolean);
+  if (descriptor.kind === 'seed-audio' && dec02.audioModels.includes(descriptor.model)) {
+    const video = descriptor.model === dec02.contract.audio.dub ? boundedText(data?.videoUrl, 16384) : '';
+    const audioUrls = (Array.isArray(data?.audioUrls) && data.audioUrls.length ? data.audioUrls : [data?.audioUrl])
+      .map(url => boundedText(url, 16384)).filter(Boolean);
+    if (state === 'succeeded' && (descriptor.model === dec02.contract.audio.dub ? !video : !audioUrls.length)) state = 'pending';
+    return { state, outputs: state === 'succeeded' ? [
+      ...(video ? [{ kind: 'video', sourceUrl: video, filename: 'recovered-dubbing.mp4' }] : []),
+      ...audioUrls.map((sourceUrl,index) => ({ kind: 'audio', sourceUrl, filename: `recovered-seed-audio-${index + 1}`,
+        metadata: { title: boundedText(data?.tracks?.[index]?.title, 100) } })),
+    ] : [], error: boundedText(data?.failReason || data?.error, 4000) || null,
+    providerStatus: boundedText(data?.status, 160) || null, usage: data?.usage || {} };
+  }
   const kind = outputKindForDescriptor(descriptor);
   const doubao = descriptor.kind === 'seed-audio' && ['doubao-voice-clone', 'doubao-seed-icl-2.0'].includes(descriptor.model);
   const orderedAudioUrls = doubao ? (Array.isArray(data?.audioUrls) && data.audioUrls.length ? data.audioUrls

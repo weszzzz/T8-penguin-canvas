@@ -6,6 +6,8 @@ const required = ['model', 'apiModel', 'aspectRatio', 'sizeLevel', 'imageBuiltin
   'providerSource', 'providerId', 'providerModel'] as const;
 const optional = ['seedreamApiSource'] as const;
 export const IMAGE_HISTORY_EXTRA_FIELDS: Record<string, { label: string; type: 'string' | 'number' | 'boolean' }> = {
+  dec06AspectRatio: { label: 'Aspect ratio', type: 'string' }, dec06Resolution: { label: 'Resolution', type: 'string' },
+  dec06Quality: { label: 'Quality', type: 'string' }, dec06Format: { label: 'Format', type: 'string' }, dec06Seed: { label: 'Seed', type: 'number' },
   longImageSkill:{label:'longImageSkill',type:'string'},longImageLength:{label:'longImageLength',type:'string'},longImageResolution:{label:'longImageResolution',type:'string'},longImageSingleRole:{label:'longImageSingleRole',type:'string'},longImageNsfw:{label:'longImageNsfw',type:'boolean'},
   h3TurboSeed: {label:'h3TurboSeed',type:'number'}, h3TurboFormat: {label:'h3TurboFormat',type:'string'},
   g26Mode: {label:'g26Mode',type:'string'},
@@ -33,6 +35,7 @@ export const IMAGE_HISTORY_EXTRA_FIELDS: Record<string, { label: string; type: '
   kreaFormat: {label:'kreaFormat',type:'string'},
   kreaSeed: {label:'kreaSeed',type:'number'},
   kreaNegative: {label:'kreaNegative',type:'string'},
+  animaRatio: {label:'animaRatio',type:'string'},
   zImageRatio: {label:'zImageRatio',type:'string'},
   zImageSeed: {label:'zImageSeed',type:'number'},
   klingImageSize:{label:'klingImageSize',type:'string'},klingImageResolution:{label:'klingImageResolution',type:'string'},klingImageMode:{label:'klingImageMode',type:'string'},klingImageCount:{label:'klingImageCount',type:'number'},klingImageMaxImages:{label:'klingImageMaxImages',type:'number'},klingImageNsfw:{label:'klingImageNsfw',type:'boolean'},maiBackground:{label:'maiBackground',type:'string'},maiNsfw:{label:'maiNsfw',type:'boolean'},

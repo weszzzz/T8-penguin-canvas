@@ -1,4 +1,5 @@
 import {nov21Zh,nov21En} from './nov21Catalog';
+import { magi2Zh, magi2En } from './magi2Catalog';
 import {nov19Zh,nov19En} from './nov19Catalog';
 import { h3TurboZh, h3TurboEn } from './h3TurboCatalog';
 import { seedream55Zh, seedream55En } from './seedream55Catalog';
@@ -21,6 +22,7 @@ import { klingV4Zh, klingV4En } from './klingV4Catalog';
 import { tripo3dZh, tripo3dEn } from './tripo3dCatalog';
 
 export const zhCN = {
+  magi2: magi2Zh,
   nov21:nov21Zh,
   nov19:nov19Zh,
   h3Turbo: h3TurboZh, seedream55: seedream55Zh,
@@ -87,7 +89,7 @@ export const zhCN = {
       tutorials: { heading: '画布教程 · T8 系列', description: '从基础功能到 3D 全景、资产库、即梦 CLI、ComfyUI 和自定义主题，按集数往下看就能把画布工作流串起来。', episode: 'T8 画布教程第 {{index}} 集', bilibili: 'B站教程', youtube: 'Youtube教程', bilibiliTitle: 'B站教程：{{url}}', youtubeTitle: 'Youtube教程：{{url}}' },
       latestApps: { heading: '最新应用 · RunningHub', description: 'T8 每日教学必用平台，每日同步更新最新工作流、AI 应用、节点和模型，并提供免费教学。', china: '国内站 RunningHub.cn', global: '海外站 RunningHub.ai', invitePrefix: '使用邀请码', inviteSuffix: '注册，免费领取1000积分！' },
       aix: { heading: 'AIX 产品', description: 'T8 公司 AIX 产品，欢迎体验。', open: '跳转体验（新窗口打开）' },
-      workshop: { heading: '贞贞工坊 · AI 创作社区', description: '访问海外站点，加入 Discord 社区，与全球创作者一起玩转 AI。', global: '海外站 ai.t8star.org', discord: 'Discord 社区群组', noticePrefix: '贞贞的 AI 工坊预计于', noticeDate: '5月27日 — 5月29日', noticeSuffix: '开始恢复注册！' },
+      workshop: { heading: '贞贞工坊 · AI 创作社区', description: '访问老站，加入 Discord 社区，与全球创作者一起玩转 AI。', global: '老站 ai.t8star.org', discord: 'Discord 社区群组', noticePrefix: '贞贞的 AI 工坊预计于', noticeDate: '5月27日 — 5月29日', noticeSuffix: '开始恢复注册！' },
       cottage: { heading: '贞贞的平价AI小屋', description: '贞贞的新网站，所有模型价格比老网站低35%-100%，推荐使用，支持在线画布等特色功能', open: '前往贞贞小屋' },
       videoTutorials: { heading: '视频教程 · T8老师', description: '跳转以下平台观看本画布与最新 AI 教程。', bilibili: '在 B 站订阅（新窗口打开）', youtube: '在 YouTube 订阅（新窗口打开）', followPrefix: '记得关注', followMiddle: '，随时获取', freeUpdates: '免费版本更新', followSuffix: '及最新 AI 教程。' },
       cloudCanvas: { heading: '云端创作 · 企鹅画布', descriptionPrefix: '云端也能爽用', product: '企鹅画布', gift: '还送 10 鹅卵石', open: '立即开通（新窗口打开）', group: '加群 · 加企鹅微信', copied: '已复制', copyTitle: '一键复制微信号', copyPrompt: '复制企鹅微信号：', copy: '复制', thanks: '感谢企鹅在我制作本画布时候的帮助，大家多多支持！' },
@@ -113,6 +115,11 @@ export const zhCN = {
     state: {
       noCanvasTitle: '🐧 贞贞的无限画布（企鹅共创版）', noCanvas: '请先在左侧创建或选择一个画布',
       loadFailed: '画布暂时无法加载', readOnlyUntilLoaded: '加载成功前画布保持只读，不会创建空白内容或发送保存请求。',
+      schemaTooNew: '当前程序不支持此画布的数据格式，已停止读取以保护画布。',
+      schemaTooNewWithVersions: '画布数据格式为 schema {{foundVersion}}，当前程序只支持到 schema {{supportedVersion}}。已停止读取以保护画布。',
+      schemaUpgradeSteps: '请完全退出旧程序，安装并从新版打开画布。不要删除数据、手动修改数据库或用旧备份覆盖。',
+      schemaUpgradeLink: '打开官方最新版',
+      schemaTroubleshootingLink: '查看排查说明',
       retryLoad: '重试加载', loadingAuthoritative: '正在读取权威画布…',
       restoreBackupAvailable: '已找到完整可验证的旧备份。恢复后可能舍弃最近 {{count}} 次已确认数据库写入；原始故障文件会保留。',
       restoreBackup: '恢复可验证备份', restoringBackup: '正在安全恢复…',
@@ -184,6 +191,7 @@ export const zhCN = {
   },
   nodes: {
     generation: {
+      mjNiji: { auto: '自动（不指定）', defaultHint: '仅勾选 Niji、未指定版本时使用 Niji 8。', compatibility: 'Niji 8 不支持 Quality、Cref/CW、Dref/DW、Stop；IW 范围 0–2，HD 和 Draft 只能选一项。' },
       advancedSource: '高级来源', platform: '平台', workshop: '贞贞的AI工坊', defaultWorkshop: '贞贞工坊', workshopDefault: '贞贞的AI工坊', budgetHouse: '贞贞的平价AI小屋', externalModel: '外部模型', model: '模型', modelType: '模型类型', flashVideoHint: '3–{{max}}秒；最多{{images}}张图片或{{videos}}个视频，不能混传。参考视频模式仍发送所选时长；不支持主体/音色ID或原始音频。', flashVideoReferences: '请选择最多{{images}}张图片或{{videos}}个视频，不能混传，也不支持主体/音色ID和原始音频。', apiSource: 'API 来源', modelRegion: '模型地区', specificModel: '具体模型', unselectedModel: '未选模型',
       seedreamNz: {
         domestic: '国内模型', overseas: '海外模型', actualModel: '实际模型：{{model}}',
@@ -208,6 +216,10 @@ export const zhCN = {
       },
       moss: {
         description: 'Moss Image：必填提示词，最多 1 张参考图，8 种比例（默认 9:16）；无分辨率、Seed 或批量参数。',
+        jcDescription: 'Moss Image JC：仅文生图，支持 1K / 2K / 4K 与 8 种比例；单张输出，不接收参考图。',
+        jcResolution: '分辨率',
+        jcNoReferences: 'Moss Image JC 仅支持文生图，请排除或断开参考图后再生成',
+        jcInvalidResolution: 'Moss Image JC 分辨率请选择 1K、2K 或 4K',
         promptRequired: 'Moss Image 提示词不能为空',
         tooManyImages: 'Moss Image 最多支持 1 张参考图，请移除多余图片',
         invalidRatio: 'Moss Image 不支持该比例，请选择完整选项',
@@ -225,6 +237,39 @@ export const zhCN = {
         invalidResolution: 'Mai 分辨率只支持 1K 或 2K', invalidRatio: 'Mai 比例必须为 1:4 至 4:1 的正整数宽高比',
       },
       nbLowpricePromptLimit: 'NB Lowprice 提示词必须为 1–5000 字符',
+      relayBen: {
+        benHint: 'BEN3 只接受一张图片，输出原尺寸透明 PNG，无需提示词。',
+        benInput: '请连接或拖入一张源图，不要连接其他素材。',
+        benOutput: 'BEN3 任务没有返回一张可用的图片。',
+        benTask: 'BEN3 返回的任务 ID 或模型不匹配，未重新提交。',
+        relayHint: '输入一个 MP4/MOV，宽高各放大两倍。最长 60 秒、长边不超过 1920、最高 30 fps；大尺寸另有时长上限。',
+        relayInput: '请连接或拖入一段 MP4/MOV 视频，不要连接其他素材。',
+        detail: '细节强度', downloadRelay: '下载原始 HEVC 10 位视频',
+      },
+      dec06: {
+        quality: '质量', seed: '随机种子（可选）', mode: '生成模式', enhancement: '提示词增强', audio: '生成原生音轨',
+        rmbg: '提供一张原图；输出保留原尺寸的透明 PNG，可填写要保留的主体。',
+        kandinsky: '提供一张原图，选择 2K 或 4K；原图长边必须小于目标。',
+        flux: '支持文生图和最多 10 张有序参考图；质量与格式独立设置。',
+        recraft: '仅文生图，每次生成 1 张，不接收参考图。',
+        oneImage: '请连接或上传恰好一张源图。', textOnly: '此模型只接受文字；请移除参考素材。',
+        flash: 'FlashVSR+：输入一段 MP4/MOV（最长 60 秒、长边小于 2560 像素），固定输出 2K。',
+        happyWan: {
+          operation: '参考任务', reference: '参考生视频', edit: '编辑第一个参考视频', extend: '延长视频（仅返回新增片段）',
+          audio: '生成音频', autoDuration: '自动时长', text: '只用提示词，不接收图片、视频或音频。',
+          frame: '按顺序连接首帧和可选尾帧（1–2 张图）。',
+          references: '至少连接一种参考素材：最多 50 图、10 视频、10 音频。视频与音频各段 2–45 秒，各自合计最多 45 秒。',
+          editHint: '编辑与延长都需要参考视频，比例为自适应；编辑时长跟随第一个视频。',
+          invalid: '请检查 HappyWan 的提示词、参数和连接素材是否符合当前模型。',
+          invalidPrompt: 'HappyWan 需要提示词，最多 20,000 字符。',
+        },
+        vivix: '首尾帧模式使用 1–2 张图；参考模式最多 8 图、4 视频、4 音频。',
+        mai: '同步语音转写，支持常见音频和 MP4；详细 JSON 可返回分段/逐词时间及说话人。',
+        language: '语言代码（可选）', maiSegments: '分段时间戳', maiWords: '逐词时间戳', maiDiarize: '标注说话人',
+        transcribeInput: '请连接或上传一段待转写的音频或 MP4。',
+      },
+      banana3: { tab: '香蕉3', hint: '贞贞的AI工坊 · 固定 {{size}}。不接参考图时文生图；接图后编辑，支持最多 {{count}} 张 PNG、JPEG 或 WebP。' },
+      banana3Budget: { fastSwap: '快速换角：一张单人角色图和一段单人 MP4；5–15 秒，不得超过源视频。不发送提示词。', invalid: '请检查香蕉3输入：低价版需提示词、最多14张参考图；图层拆分需一张图、3–6层，每条描述最多500字。', layersHint: '上传或连接一张图，返回背景和透明前景，按从底到顶排列。', count: '图层数（含背景）', descriptions: '可选：从背景起，每行描述一层（3–6行）', seed: '种子（-1 随机）' },
       newBudgetModels: {
         bananaDescription: 'Nano Banana 2.1：5–5000 字符，1K/2K/4K、auto/标准比例、最多 14 张有序参考图，单图输出。',
         nbLowpriceDescription: 'NB Pro / 2.1 Lowprice：1–5000 字符，1K/2K/4K，最多 14 张有序参考图，单图输出；Pro 不支持极端比例。',
@@ -237,6 +282,7 @@ export const zhCN = {
         viduReferences: 'Vidu Q4：图生需恰好 1 张图，参考生需 1–15 张图、最多 3 段音频；不接受参考视频',
         generateAudio: '生成音频', isRec: '启用 is_rec（官方默认开启）', watermark: '添加水印',
       },
+      grok15EditReferences: 'Grok Image 1.5 编辑需要按顺序提供 1–{{maxImages}} 张参考图。',
       topaz: {
         restorationModel: '修复模型', videoUrl: '公开 MP4 直链（与素材输入二选一）',
         urlPlaceholder: '连接或拖入视频时留空',
@@ -390,6 +436,22 @@ export const zhCN = {
     image: { title: '图像', promptTitle: '图像 Prompt', imageOnlyAria: '仅输出图片结果', imageOnly: '仅输出图片结果（不输出 Prompt）', resultAlt: '生成结果', generatedImage: '生成图像', qwen21ModeHint: '同一模型自动区分文生图/图生图；参考图可选 0–10 张，固定单图输出。', qwen21FieldsHint: '仅发送 Prompt、参考图、比例、分辨率与可选 Seed，不复用 Qwen 3.0 参数。', qwen21SeedHint: '-1 表示不发送 seed；范围 0–9007199254740991。' },
     audio: {
       doubaoVoice: doubaoVoiceZh,
+      seedAudio15: {
+        generate: '请在提示词写出完整台词，可同时描述音效和音乐。参考图与音频二选一。',
+        voiceOver: '连接一段 4 秒–6 分钟的 480p–1080p MP4/MOV，提示词填写完整台词。仅输出音频。',
+        dub: '连接一段含中文或英文对白的视频。选择目标语言；输出翻配视频和上游返回的音轨，不需要提示词。',
+        split: '连接一段 2 秒–6 分钟的 WAV 或 MP3，写明要分离的内容；保存上游返回的全部音轨。',
+        language: '目标语言', enhancement: '对白增强', subtitle: '自定义字幕（可选，公网 SRT 地址）', clearVideo: '清除拖入的参考视频',
+      },
+      seedTts3: {
+        hint: '朗读本地或上游文本，输出单声道 24 kHz WAV。不接收参考素材。',
+        voice: '音色短名或完整 ID（可选）',
+        instructions: '朗读指令（可选，最多 1000 字符）',
+        speed: '语速倍率（可选，0.5–2）',
+        noReferences: 'Seed-TTS 3.0 仅支持文本。请断开或从输入中排除已连接的参考素材。',
+        promptLimit: 'Seed-TTS 3.0 朗读文本最多 5000 字符。',
+        upstreamTitle: '上游素材 · 朗读文本',
+      },
       sunoV6Hint: 'V6 / wild / mini：歌词最多 5000 字符，标签最多 1000 字符，歌曲最长 8 分钟（非固定时长）。旧版本请求由工坊转为 V6 基础版；旧画布选项保留。',
       sunoV6PromptLimit: 'Suno V6 歌词 / 提示词最多 5000 字符（含上游输入）。',
       sunoV6TagsLimit: 'Suno V6 风格标签最多 1000 字符。',
@@ -406,6 +468,10 @@ export const zhCN = {
     video: { title: '视频', flashTitle: 'FlashVSR 视频超分', promptTitle: '视频 Prompt', generateVideo: '生成视频', startUpscale: '开始超分', generateAudio: '生成音频', generatedVideo: '生成视频', submitting: '提交中', queued: '排队中', dragHint: '按住 Ctrl 拖拽到其他节点', wan30I2vHint: 'Wan 3.0 I2V 使用第 1 张首帧图和可选第 2 张尾帧图；提示词可选。', wan30R2vHint: 'Wan 3.0 R2V 必须填写提示词；最多 10 图、5 视频、5 音频，并可附加文件或网页 URL。', wan30BudgetHint: '贞贞的平价AI小屋 · auto / 2-30 秒 · 480P / 720P / 1080P', wan30Thinking: '启用思考（仅 Global 标准版支持）', wan30FileUrl: '文件 URL（可选）', wan30WebUrl: '网页 URL（可选）', wan30Seed: 'Seed（0-2147483647）', wan30LocalPromptRequired: '本地 Prompt（必填）', animateContract: 'Animate Motion Transfer · 必须恰好一图一视频 · 不发送 Prompt、音频或 Seed', animateSourceHint: '可连接/拖入本地素材，也可在下面直接粘贴公网 URL；同类来源不能重复。', animateImageUrl: '图片公网 URL（与连接图片二选一）', animateVideoUrl: '动作视频公网 URL（与连接视频二选一）', animateResolution: '分辨率', animateRatio: '比例（adaptive 或 W:H）', animateMaxFrames: 'max_frames（0=上游默认）', animate1080Limit: '1080p 最长 10 秒：max_frames ≤ frame_rate × 10。', minimaxH3Controls: '素材角色与音频控制', minimaxH3FirstFrame: '第 1 图作首帧', minimaxH3LastFrame: '下一图作尾帧', minimaxH3DriveAudio: '第 1 音频作驱动', minimaxH3RoleHint: '未分配为关键帧的图片会作为参考图；未分配为驱动的音频会作为参考音频。', minimaxH3VideoStart: '视频 {{index}} 起始秒', minimaxH3AudioMode: '音频模式', minimaxH3ApiDefault: 'API 默认', minimaxH3LockSource: '锁定源音频', minimaxH3RemixSource: '重混源音频', minimaxH3ReferenceOnly: '仅作参考', minimaxH3NativeAudio: '原生音频', minimaxH3DriveAsReference: '驱动音频同时作参考', minimaxH3Yes: '是', minimaxH3No: '否', minimaxH3Denoise: '音频降噪强度 · {{value}}', minimaxH3LockedValue: '0（锁定）' },
     model3dPreview: { title: '3D模型预览', waiting: '等待上游模型' },
     model3d: {
+      hunyuan36: { text: '混元 3D v3.6 文生', image: '混元 3D v3.6 图生', prompt: '混元 3D v3.6 提示词须为 1–1024 字符',
+        strictFaces: '严格目标面数', style: '风格', textureResolution: '纹理分辨率', textureFormat: '纹理格式',
+        seamless: '无缝纹理', lighting: '烘焙光照', views: '补充视角（每张一个，英文逗号分隔；留空用默认顺序）',
+        ao: '环境光遮蔽强度', extraFile: '下载附属文件 {{number}}' },
       subtitle: '贞贞的平价AI小屋 · 生成、预览与下载', textModel: 'Hunyuan 3D v3.1 文生 3D', imageModel: 'Hunyuan 3D v3.1 图生 3D', promptPlaceholder: '描述要创建的 3D 模型（两种模式均必填）', faceCount: '目标面数', generationType: '生成类型', pbr: '生成 PBR 材质', connectedImages: '已连接 {{count}}/8 张 JPG/PNG', viewOrder: '固定顺序：{{views}}', download: '下载本地模型', generating: '生成中 {{progress}}', generate: '生成 Hunyuan 3D', successGate: '完成下载并本地校验后才标记成功', stopped: '已停止', promptRequired: 'Hunyuan 3D 必须填写提示词', textRejectsImages: '文生 3D 不接受参考图片，请切换为图生 3D', imageCount: '图生 3D 需要 1–8 张有序 JPG/PNG 图片', missingOutput: '3D 任务完成但本机没有保存模型文件', taskFailed: 'Hunyuan 3D 任务失败', timedOut: 'Hunyuan 3D 查询超时，任务已保留，可稍后重试', runFailed: '无法发起画布运行', views: { front: '正面', left: '左面', right: '右面', back: '后面', top: '上面', bottom: '下面', frontLeft: '左前', frontRight: '右前' },
     },
     faceExpression3d: {
@@ -687,6 +753,7 @@ export const zhCN = {
 } as const;
 
 export const enUS = {
+  magi2: magi2En,
   nov21:nov21En,
   nov19:nov19En,
   h3Turbo: h3TurboEn, seedream55: seedream55En,
@@ -753,7 +820,7 @@ export const enUS = {
       tutorials: { heading: 'Canvas Guide · T8 Series', description: 'Follow the episodes from core features through 3D panoramas, the asset library, Jimeng CLI, ComfyUI, and custom themes to assemble a complete canvas workflow.', episode: 'T8 Canvas Tutorial {{index}}', bilibili: 'Bilibili tutorial', youtube: 'YouTube tutorial', bilibiliTitle: 'Bilibili tutorial: {{url}}', youtubeTitle: 'YouTube tutorial: {{url}}' },
       latestApps: { heading: 'Latest Apps · RunningHub', description: 'A core platform for T8 daily tutorials, updated every day with recent workflows, AI apps, nodes, models, and free lessons.', china: 'China site · RunningHub.cn', global: 'Global site · RunningHub.ai', invitePrefix: 'Use invite code', inviteSuffix: 'to register and receive 1,000 free credits.' },
       aix: { heading: 'AIX Products', description: 'Explore AIX products from T8.', open: 'Open AIX in a new window' },
-      workshop: { heading: 'Zhenzhen Hub · AI Creator Community', description: 'Visit the global site and join the Discord community to create with people around the world.', global: 'Global site · ai.t8star.org', discord: 'Discord community', noticePrefix: 'Zhenzhen AI Workshop expects registration to resume', noticeDate: 'May 27–29', noticeSuffix: '.' },
+      workshop: { heading: 'Zhenzhen Hub · AI Creator Community', description: 'Visit the original site and join the Discord community to create with people around the world.', global: 'Original site · ai.t8star.org', discord: 'Discord community', noticePrefix: 'Zhenzhen AI Workshop expects registration to resume', noticeDate: 'May 27–29', noticeSuffix: '.' },
       cottage: { heading: "Zhenzhen's Affordable AI Cottage", description: "Zhenzhen's new website, with all models priced 35%-100% lower than the old website. Recommended, with features including an online canvas.", open: 'Visit Zhenzhen Cottage' },
       videoTutorials: { heading: 'Video Guides · T8', description: 'Open one of these platforms for Penguin Canvas and recent AI tutorials.', bilibili: 'Follow on Bilibili (opens a new window)', youtube: 'Follow on YouTube (opens a new window)', followPrefix: 'Follow', followMiddle: ' to receive', freeUpdates: 'free version updates', followSuffix: 'and recent AI tutorials.' },
       cloudCanvas: { heading: 'Cloud Creation · Penguin Canvas', descriptionPrefix: 'Use', product: 'Penguin Canvas', gift: 'Includes 10 pebbles', open: 'Get started (opens a new window)', group: 'Join the group · add Penguin on WeChat', copied: 'Copied', copyTitle: 'Copy WeChat ID', copyPrompt: 'Copy Penguin WeChat ID:', copy: 'Copy', thanks: 'Thanks to Penguin for helping build this canvas. Your support is appreciated!' },
@@ -779,6 +846,11 @@ export const enUS = {
     state: {
       noCanvasTitle: "🐧 Zhenzhen's Infinite Canvas (Penguin Co-creation Edition)", noCanvas: 'Create or select a canvas from the sidebar.',
       loadFailed: 'Canvas could not be loaded', readOnlyUntilLoaded: 'The canvas remains read-only until loading succeeds. No blank content or save request will be created.',
+      schemaTooNew: 'This app version does not support the canvas data format. Loading was stopped to protect your canvas.',
+      schemaTooNewWithVersions: 'The canvas uses schema {{foundVersion}}, but this app only supports up to schema {{supportedVersion}}. Loading was stopped to protect your canvas.',
+      schemaUpgradeSteps: 'Quit the old app completely, then install and open the newer version. Do not delete your data, modify the database, or replace it with an older backup.',
+      schemaUpgradeLink: 'Open the latest official release',
+      schemaTroubleshootingLink: 'Troubleshooting guide (Chinese)',
       retryLoad: 'Retry loading', loadingAuthoritative: 'Loading authoritative canvas…',
       restoreBackupAvailable: 'A complete, verified older backup is available. Restoring may discard up to {{count}} acknowledged database writes; the failed files will be preserved.',
       restoreBackup: 'Restore verified backup', restoringBackup: 'Restoring safely…',
@@ -850,6 +922,7 @@ export const enUS = {
   },
   nodes: {
     generation: {
+      mjNiji: { auto: 'Auto (unspecified)', defaultHint: 'Enabling Niji without specifying a version uses Niji 8.', compatibility: 'Niji 8 does not support Quality, Cref/CW, Dref/DW, or Stop. IW is 0–2, and HD and Draft are mutually exclusive.' },
       advancedSource: 'Advanced source', platform: 'Platform', workshop: 'Zhenzhen AI Workshop', defaultWorkshop: 'Zhenzhen Workshop', workshopDefault: 'Zhenzhen AI Workshop', budgetHouse: 'Zhenzhen Budget AI House', externalModel: 'External model', model: 'Model', modelType: 'Model type', flashVideoHint: '3–{{max}} seconds; up to {{images}} images OR {{videos}} videos. Video references retain the selected duration. No element/voice IDs or raw audio.', flashVideoReferences: 'Use up to {{images}} images OR {{videos}} videos, without mixing. Element/voice IDs and raw audio are unsupported.', apiSource: 'API source', modelRegion: 'Model region', specificModel: 'Specific model', unselectedModel: 'No model selected',
       seedreamNz: {
         domestic: 'Domestic model', overseas: 'Overseas model', actualModel: 'Actual model: {{model}}',
@@ -874,6 +947,10 @@ export const enUS = {
       },
       moss: {
         description: 'Moss Image: required prompt, up to 1 reference and 8 ratios (default 9:16); no resolution, seed or batch parameters.',
+        jcDescription: 'Moss Image JC: text-to-image only, with 1K / 2K / 4K and 8 aspect ratios. Produces one image; no reference input.',
+        jcResolution: 'Resolution',
+        jcNoReferences: 'Moss Image JC is text-to-image only. Exclude or disconnect reference images before generating.',
+        jcInvalidResolution: 'Select 1K, 2K or 4K for Moss Image JC.',
         promptRequired: 'Moss Image requires a prompt',
         tooManyImages: 'Moss Image supports at most 1 reference. Remove the extras.',
         invalidRatio: 'Unsupported Moss Image ratio. Select one of the listed options.',
@@ -891,6 +968,39 @@ export const enUS = {
         invalidResolution: 'Mai supports only 1K or 2K', invalidRatio: 'Mai requires a positive integer ratio between 1:4 and 4:1',
       },
       nbLowpricePromptLimit: 'NB Lowprice requires a prompt of 1–5,000 characters',
+      relayBen: {
+        benHint: 'BEN3 takes one image and returns a transparent PNG at the original size. No prompt needed.',
+        benInput: 'Connect or drop one source image and remove other media.',
+        benOutput: 'BEN3 did not return one usable image.',
+        benTask: 'The BEN3 task ID or model did not match. The request was not resubmitted.',
+        relayHint: 'One MP4/MOV, doubled on both axes. Up to 60 seconds, 1920 px on the long edge and 30 fps; larger clips have tighter duration limits.',
+        relayInput: 'Connect or drop one MP4/MOV and remove other media.',
+        detail: 'Detail strength', downloadRelay: 'Download original 10-bit HEVC video',
+      },
+      dec06: {
+        quality: 'Quality', seed: 'Seed (optional)', mode: 'Generation mode', enhancement: 'Prompt enhancement', audio: 'Generate native audio',
+        rmbg: 'Provide one source image. The transparent PNG keeps its original dimensions. A subject is optional.',
+        kandinsky: 'Provide one image and select 2K or 4K. The input long edge must be smaller than the target.',
+        flux: 'Text-to-image or up to 10 ordered references, with independent quality and format controls.',
+        recraft: 'Text-to-image only; one result per request. No references.',
+        oneImage: 'Connect or upload exactly one source image.', textOnly: 'This model accepts text only. Remove reference media.',
+        flash: 'FlashVSR+: one MP4/MOV, at most 60 seconds, long edge under 2560 px. Outputs 2K.',
+        happyWan: {
+          operation: 'Reference task', reference: 'Reference video generation', edit: 'Edit the first reference video', extend: 'Extend video (new segment only)',
+          audio: 'Generate audio', autoDuration: 'Automatic duration', text: 'Prompt only; no images, video or audio.',
+          frame: 'Connect the first frame and optionally the last frame in order (1–2 images).',
+          references: 'Connect at least one reference: up to 50 images, 10 videos and 10 audio clips. Video and audio are 2–45 seconds per clip, up to 45 seconds total per type.',
+          editHint: 'Edit and Extend require a reference video and adaptive aspect ratio. Edit follows the length of the first video.',
+          invalid: 'Check that the HappyWan prompt, settings and connected media match the selected model.',
+          invalidPrompt: 'HappyWan requires a prompt of at most 20,000 characters.',
+        },
+        vivix: 'Frame mode uses 1–2 images. Reference mode accepts up to 8 images, 4 videos and 4 audio clips.',
+        mai: 'Synchronous transcription for common audio formats and MP4. Verbose JSON can include timing and speakers.',
+        language: 'Language code (optional)', maiSegments: 'Segment timestamps', maiWords: 'Word timestamps', maiDiarize: 'Label speakers',
+        transcribeInput: 'Connect or upload one audio clip or MP4 to transcribe.',
+      },
+      banana3: { tab: 'Banana 3', hint: 'Zhenzhen AI Workshop · Fixed {{size}}. Generate from text, or connect up to {{count}} PNG, JPEG or WebP references to edit.' },
+      banana3Budget: { fastSwap: 'Fast character swap: one single-person image and one single-person MP4. Use 5–15 seconds, no longer than the source. No prompt is sent.', invalid: 'Check the Banana 3 inputs: Low Price needs a prompt and accepts up to 14 references. Decomposition needs one image and 3–6 layers; each description is limited to 500 characters.', layersHint: 'Connect or upload one image. Background and transparent foreground layers are returned bottom to top.', count: 'Layers (including background)', descriptions: 'Optional: one description per line, background first (3–6 lines)', seed: 'Seed (-1 random)' },
       newBudgetModels: {
         bananaDescription: 'Nano Banana 2.1: 5–5,000 characters, 1K/2K/4K, auto/standard ratios, up to 14 ordered references, one output.',
         nbLowpriceDescription: 'NB Pro / 2.1 Lowprice: 1–5,000 characters, 1K/2K/4K, up to 14 ordered references and one output. Pro excludes extreme ratios.',
@@ -903,6 +1013,7 @@ export const enUS = {
         viduReferences: 'Vidu Q4: I2V needs exactly 1 image; R2V needs 1–15 images and up to 3 audios. Reference videos are not supported.',
         generateAudio: 'Generate audio', isRec: 'Enable is_rec (official default: on)', watermark: 'Add watermark',
       },
+      grok15EditReferences: 'Grok Image 1.5 editing requires 1–{{maxImages}} reference images in order.',
       topaz: {
         restorationModel: 'Restoration model', videoUrl: 'Public MP4 URL (instead of material input)',
         urlPlaceholder: 'Leave empty when connecting or dropping a video',
@@ -1056,6 +1167,22 @@ export const enUS = {
     image: { title: 'Image', promptTitle: 'Image prompt', imageOnlyAria: 'Output images only', imageOnly: 'Output images only (omit the prompt)', resultAlt: 'Generated result', generatedImage: 'Generated image', qwen21ModeHint: 'The model automatically switches between text-to-image and image-to-image; use 0–10 references and receive exactly one image.', qwen21FieldsHint: 'Sends only the prompt, references, aspect ratio, resolution, and optional seed; Qwen 3.0 fields are not reused.', qwen21SeedHint: '-1 omits the seed; the supported range is 0–9007199254740991.' },
     audio: {
       doubaoVoice: doubaoVoiceEn,
+      seedAudio15: {
+        generate: 'Include the full spoken lines in the prompt. You can also describe sound effects and music. Choose an image or audio references, not both.',
+        voiceOver: 'Connect one 480p–1080p MP4/MOV (4 seconds to 6 minutes) and enter the complete script. Returns audio only.',
+        dub: 'Connect a video with Chinese or English speech. Choose a target language; returns the dubbed video and any returned tracks without a prompt.',
+        split: 'Connect one WAV or MP3 (2 seconds to 6 minutes) and describe what to isolate. All returned stems are saved.',
+        language: 'Target language', enhancement: 'Dialogue enhancement', subtitle: 'Custom subtitles (optional public SRT URL)', clearVideo: 'Clear dropped reference video',
+      },
+      seedTts3: {
+        hint: 'Reads local or upstream text and outputs mono 24 kHz WAV. No reference media.',
+        voice: 'Voice alias or full ID (optional)',
+        instructions: 'Delivery instructions (optional, up to 1,000 characters)',
+        speed: 'Speed multiplier (optional, 0.5–2)',
+        noReferences: 'Seed-TTS 3.0 only accepts text. Disconnect or exclude reference media.',
+        promptLimit: 'Seed-TTS 3.0 accepts up to 5,000 characters of text.',
+        upstreamTitle: 'Upstream input · Text to read',
+      },
       sunoV6Hint: 'V6 / wild / mini: up to 5,000 prompt characters, 1,000 tag characters and 8 minutes per song (not a fixed duration). Workshop redirects legacy models to V6 base; saved selections are preserved.',
       sunoV6PromptLimit: 'Suno V6 lyrics / prompt may contain at most 5,000 characters, including upstream input.',
       sunoV6TagsLimit: 'Suno V6 style tags may contain at most 1,000 characters.',
@@ -1072,6 +1199,10 @@ export const enUS = {
     video: { title: 'Video', flashTitle: 'FlashVSR video upscale', promptTitle: 'Video prompt', generateVideo: 'Generate video', startUpscale: 'Start upscaling', generateAudio: 'Generate audio', generatedVideo: 'Generated video', submitting: 'Submitting', queued: 'Queued', dragHint: 'Hold Ctrl and drag to another node', wan30I2vHint: 'Wan 3.0 I2V uses image 1 as the first frame and optional image 2 as the last frame; the prompt is optional.', wan30R2vHint: 'Wan 3.0 R2V requires a prompt; it accepts up to 10 images, 5 videos, and 5 audio files, plus an optional file or web URL.', wan30BudgetHint: 'Zhenzhen Budget AI House · auto / 2–30 sec · 480P / 720P / 1080P', wan30Thinking: 'Enable thinking (Global standard models only)', wan30FileUrl: 'File URL (optional)', wan30WebUrl: 'Web URL (optional)', wan30Seed: 'Seed (0–2147483647)', wan30LocalPromptRequired: 'Local prompt (required)', animateContract: 'Animate Motion Transfer · exactly one image and one motion video · no prompt, audio, or seed', animateSourceHint: 'Connect or drop local media, or paste public URLs below; do not provide the same media type twice.', animateImageUrl: 'Public image URL (choose this or a connected image)', animateVideoUrl: 'Public motion-video URL (choose this or a connected video)', animateResolution: 'Resolution', animateRatio: 'Aspect ratio (adaptive or W:H)', animateMaxFrames: 'max_frames (0 = provider default)', animate1080Limit: '1080p supports up to 10 seconds: max_frames ≤ frame_rate × 10.', minimaxH3Controls: 'Media roles and audio controls', minimaxH3FirstFrame: 'Use image 1 as first frame', minimaxH3LastFrame: 'Use next image as last frame', minimaxH3DriveAudio: 'Use audio 1 as drive audio', minimaxH3RoleHint: 'Images not assigned as keyframes become reference images; audio not assigned as drive audio becomes reference audio.', minimaxH3VideoStart: 'Video {{index}} start (seconds)', minimaxH3AudioMode: 'Audio mode', minimaxH3ApiDefault: 'API default', minimaxH3LockSource: 'Lock source audio', minimaxH3RemixSource: 'Remix source audio', minimaxH3ReferenceOnly: 'Reference only', minimaxH3NativeAudio: 'Native audio', minimaxH3DriveAsReference: 'Also use drive audio as reference', minimaxH3Yes: 'Yes', minimaxH3No: 'No', minimaxH3Denoise: 'Audio denoise strength · {{value}}', minimaxH3LockedValue: '0 (locked)' },
     model3dPreview: { title: '3D model preview', waiting: 'Waiting for an upstream model' },
     model3d: {
+      hunyuan36: { text: 'Hunyuan 3D v3.6 Text to 3D', image: 'Hunyuan 3D v3.6 Image to 3D', prompt: 'Hunyuan 3D v3.6 requires a prompt of 1–1024 characters',
+        strictFaces: 'Strict face count', style: 'Style', textureResolution: 'Texture resolution', textureFormat: 'Texture format',
+        seamless: 'Seamless texture', lighting: 'Bake lighting', views: 'Extra views (one per image, comma-separated; blank uses default order)',
+        ao: 'Ambient occlusion strength', extraFile: 'Download attachment {{number}}' },
       subtitle: 'Zhenzhen Budget AI House · generate, preview, and download', textModel: 'Hunyuan 3D v3.1 Text to 3D', imageModel: 'Hunyuan 3D v3.1 Image to 3D', promptPlaceholder: 'Describe the 3D model to create (required in both modes)', faceCount: 'Target face count', generationType: 'Generation type', pbr: 'Generate PBR materials', connectedImages: '{{count}}/8 JPG/PNG images connected', viewOrder: 'Fixed order: {{views}}', download: 'Download local model', generating: 'Generating {{progress}}', generate: 'Generate Hunyuan 3D', successGate: 'Success is reported only after download and local validation finish', stopped: 'Stopped', promptRequired: 'A prompt is required for Hunyuan 3D', textRejectsImages: 'Text to 3D does not accept reference images. Switch to Image to 3D.', imageCount: 'Image to 3D requires 1–8 ordered JPG/PNG images', missingOutput: 'The 3D task completed, but no model file was saved locally', taskFailed: 'Hunyuan 3D task failed', timedOut: 'Hunyuan 3D polling timed out. The task was retained and can be retried later.', runFailed: 'Could not start the canvas run', views: { front: 'Front', left: 'Left', right: 'Right', back: 'Back', top: 'Top', bottom: 'Bottom', frontLeft: 'Front-left', frontRight: 'Front-right' },
     },
     faceExpression3d: {

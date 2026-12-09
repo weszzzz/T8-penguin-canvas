@@ -6,6 +6,8 @@ import type { AdvancedProviderConfig } from '../types/canvas';
 import type { ImageParamKind, SunoNzOperation, SunoNzResultFamily } from '../providers/models';
 import { normalizeProviderErrorMessage } from '../utils/providerErrorMessage.ts';
 import nov19Models from '../../backend/src/shared/nov19ModelsContract.json';
+import seedTts3 from '../../backend/src/shared/seedTts3Contract.json';
+import dec02 from '../../backend/src/shared/dec02MediaContract.json';
 
 export interface ProviderTransportTrace {
   /** 上游或本地代理显式返回的请求 ID；绝不从通用 id 字段猜测。 */
@@ -320,10 +322,13 @@ export async function queryImageStatus(taskId: string, apiModel?: string, transp
 }
 
 export interface SeedreamNzSubmitRequest {
+  num_layers?: number;
+  layer_descriptions?: string;
   watermark?: boolean; safety_identifier?: string; max_images?: number; text_recognition?: boolean;
   prompt?: string;
   images?: string[];
   model?:
+    | 'zhenzhen-image-nb-3-lowprice' | 'zhenzhen-image-nb-3-layer-decomposition'
     | 'seedream-v5.5-t2i' | 'seedream-v5.5-i2i' | 'dola-seedream-5.5-t2i' | 'dola-seedream-5.5-i2i' | 'seedream-v5.5-layer-decomposition' | 'dola-seedream-5.5-layer-decomposition'
     | 'zhenzhen-image-g2-t2i'
     | 'zhenzhen-image-g2-i2i'
@@ -332,7 +337,7 @@ export interface SeedreamNzSubmitRequest {
     | 'zhenzhen-image-g-v2.5-flare'
     | 'zhenzhen-image-g-v2.5-sunburst'
     | 'zhenzhen-image-g-v2.6-lowprice' | 'zhenzhen-image-g-v2.6-flare' | 'zhenzhen-image-g-v2.6-sunburst'
-    | 'krea-v3-t2i' | 'krea-v3-i2i' | 'z-image-t2i'
+    | 'krea-v3-t2i' | 'krea-v3-i2i' | 'z-image-t2i' | 'Anima-v1-t2i' | 'Anima-base-t2i'
     | 'zhenzhen-image-gk-v2'
     | 'zhenzhen-image-gk-v2-edit'
     | 'zhenzhen-image-gk-v2-segment'
@@ -344,11 +349,12 @@ export interface SeedreamNzSubmitRequest {
     | 'zhenzhen-image-nb-2.1'
     | 'zhenzhen-image-hy-v3.5-preview' | 'zhenzhen-image-muse'
     | 'flux-3-image-t2i' | 'flux-3-image-i2i' | 'flux-3-image-klein-t2i' | 'flux-3-image-klein-i2i'
-    | 'flux-3-image'
+    | 'flux-3-image' | 'flux-3.1-image' | 'comfyui-rmbg3-background-removal' | 'comfyui-kandinsky-imagesr-2' | 'recraft-v2' | 'comfyui-ben3-background-removal'
     | 'mai-image-2-6'
     | 'mai-image-2-6-flash' | 'mai-image-2-7' | 'mai-image-2-7-flash' | 'kling-v4-image' | 'kling-v4-long-image'
     | 'minimax-h3-image' | 'qwen-image-2.1-turbo'
     | 'moss-image'
+    | 'moss-image-jc'
     | 'zhenzhen-image-nb-pro'
     | 'qwen-image-3.0-t2i'
     | 'qwen-image-3.0-i2i'
@@ -370,7 +376,7 @@ export interface SeedreamNzSubmitRequest {
   sequential_image_generation?: 'disabled' | 'auto';
   sequential_image_generation_options?: {max_images:number};
   modelFamily?: 'domestic' | 'overseas' | 'domestic-flash' | 'overseas-flash' | 'domestic-55' | 'overseas-55';
-  resolution?: '720p' | 'auto' | '0.5k' | '768sq' | '1k' | '1.5k' | '2k' | '4k' | '1K' | '2K' | '4K';
+  resolution?: '720p' | 'auto' | '0.5k' | '768sq' | '1k' | '1.5k' | '2k' | '4k' | '1K' | '1.5K' | '2K' | '2.5K' | '3.5K' | '4K' | '8K';
   ratio?: '1:3' | '3:1' | 'adaptive' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16' | '21:9' | '2:3' | '3:2' | '4:5' | '5:4';
   size?: string;
   n?: number;
@@ -414,7 +420,7 @@ export interface SeedreamNzSubmitRequest {
 export async function submitSeedreamNz(
   req: SeedreamNzSubmitRequest,
   transport: ProviderSubmissionTransport = {},
-): Promise<ImageSubmitResult> {
+): Promise<ImageSubmitResult & { model?: string }> {
   const r = await fetch('/api/proxy/image/seedance-nz/submit', {
     method: 'POST',
     headers: providerSubmissionHeaders(transport),
@@ -426,8 +432,9 @@ export async function submitSeedreamNz(
   return withProviderTransportTrace(data.data, r);
 }
 
-export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}): Promise<ImageQueryResult> {
-  const r = await fetch(`/api/proxy/image/seedance-nz/status/${encodeURIComponent(taskId)}`, { signal: transport.signal });
+export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}, model?: 'comfyui-ben3-background-removal' | 'zhenzhen-image-nb-3-layer-decomposition'): Promise<ImageQueryResult> {
+  const query = model ? '?model=' + encodeURIComponent(model) : '';
+  const r = await fetch(`/api/proxy/image/seedance-nz/status/${encodeURIComponent(taskId)}${query}`, { signal: transport.signal });
   const data = await safeJsonResponse(r, '贞贞的平价AI小屋图像任务查询');
   if (!r.ok) throw providerResponseError(r, data);
   return withProviderTransportTrace(
@@ -479,7 +486,7 @@ export interface MidjourneyNzSubmitRequest {
   end_url?: string;
   quality?: '0.25' | '0.5' | '1' | '2';
   style?: string;
-  version?: '5' | '5.1' | '5.2' | '6' | '6.1' | '7' | '8.1' | '8.2';
+  version?: '5' | '5.1' | '5.2' | '6' | '6.1' | '7' | '8' | '8.1' | '8.2' | 'niji 6' | 'niji 7' | 'niji 8';
   seed?: number;
   negative_prompt?: string;
   stylize?: number;
@@ -491,7 +498,7 @@ export interface MidjourneyNzSubmitRequest {
   cw?: number;
   sw?: number;
   cref?: string;
-  sref?: string;
+  sref?: string | string[];
   dref?: string;
   dw?: number;
   repeat?: number;
@@ -1707,9 +1714,84 @@ export async function queryMotionVideo(taskId: string, model: string, connection
   return withProviderTransportTrace(data.data as MotionQueryResult, r);
 }
 
+export async function submitMagi2Video(
+  request: import('../../backend/src/shared/magi2Contract.mjs').Magi2Request,
+  transport: ProviderSubmissionTransport = {},
+): Promise<{ taskId: string; model: string; taskType: string } & ProviderTransportTrace> {
+  const response = await fetch('/api/proxy/video/magi/submit', {
+    method: 'POST', headers: providerSubmissionHeaders(transport),
+    body: JSON.stringify(request), signal: transport.signal,
+  });
+  const data = await safeJsonResponse(response, 'Magi 2 submit');
+  if (!response.ok || !data.success) throw providerResponseError(response, data);
+  return withProviderTransportTrace(data.data, response);
+}
+
+export async function queryMagi2Video(
+  taskId: string, model: string, transport: ProviderSubmissionTransport = {},
+): Promise<HappyHorseQueryResult> {
+  const response = await fetch(
+    '/api/proxy/video/magi/status/' + encodeURIComponent(taskId) + '?model=' + encodeURIComponent(model),
+    { signal: transport.signal },
+  );
+  const data = await safeJsonResponse(response, 'Magi 2 query');
+  if (!response.ok || !data.success) throw providerResponseError(response, data);
+  return withProviderTransportTrace(data.data, response);
+}
+
+export async function submitHappyWanVideo(
+  request: import('../../backend/src/shared/happyWanContract.mjs').HappyWanRequest,
+  transport: ProviderSubmissionTransport = {},
+): Promise<{ taskId: string; model: string; taskType: string } & ProviderTransportTrace> {
+  const response = await fetch('/api/proxy/video/happywan/submit', {
+    method: 'POST', headers: providerSubmissionHeaders(transport),
+    body: JSON.stringify(request), signal: transport.signal,
+  });
+  const data = await safeJsonResponse(response, 'HappyWan submit');
+  if (!response.ok || !data.success) throw providerResponseError(response, data);
+  return withProviderTransportTrace(data.data, response);
+}
+
+export async function queryHappyWanVideo(
+  taskId: string, model: string, transport: ProviderSubmissionTransport = {},
+): Promise<HappyHorseQueryResult> {
+  const response = await fetch(
+    '/api/proxy/video/happywan/status/' + encodeURIComponent(taskId) + '?model=' + encodeURIComponent(model),
+    { signal: transport.signal },
+  );
+  const data = await safeJsonResponse(response, 'HappyWan query');
+  if (!response.ok || !data.success) throw providerResponseError(response, data);
+  return withProviderTransportTrace(data.data, response);
+}
+
+export async function submitDec06Video(
+  request: import('../utils/dec06Media').Dec06VideoRequest,
+  transport: ProviderSubmissionTransport = {},
+): Promise<{ taskId: string; model: string; taskType: string } & ProviderTransportTrace> {
+  const response = await fetch('/api/proxy/video/media-dec06/submit', {
+    method: 'POST', headers: providerSubmissionHeaders(transport),
+    body: JSON.stringify(request), signal: transport.signal,
+  });
+  const data = await safeJsonResponse(response, 'Budget media submit');
+  if (!response.ok || !data.success) throw providerResponseError(response, data);
+  return withProviderTransportTrace(data.data, response);
+}
+
+export async function queryDec06Video(
+  taskId: string, model: string, transport: ProviderSubmissionTransport = {},
+): Promise<HappyHorseQueryResult> {
+  const response = await fetch(
+    '/api/proxy/video/media-dec06/status/' + encodeURIComponent(taskId) + '?model=' + encodeURIComponent(model),
+    { signal: transport.signal },
+  );
+  const data = await safeJsonResponse(response, 'Budget media query');
+  if (!response.ok || !data.success) throw providerResponseError(response, data);
+  return withProviderTransportTrace(data.data, response);
+}
+
 export async function submitHeygenVideo(req: ReturnType<typeof import('../utils/nov21Models').buildHeygenRequest>, transport:ProviderSubmissionTransport={}){const r=await fetch('/api/proxy/video/heygen/submit',{method:'POST',headers:providerSubmissionHeaders(transport),body:JSON.stringify(req),signal:transport.signal});const data=await safeJsonResponse(r,'HeyGen submit');if(!r.ok||!data.success)throw providerResponseError(r,data);return withProviderTransportTrace(data.data,r);}
 export async function queryHeygenVideo(taskId:string,model:string,transport:ProviderSubmissionTransport={}):Promise<HappyHorseQueryResult>{const r=await fetch('/api/proxy/video/heygen/status/'+encodeURIComponent(taskId)+'?model='+encodeURIComponent(model),{signal:transport.signal});const data=await safeJsonResponse(r,'HeyGen query');if(!r.ok||!data.success)throw providerResponseError(r,data);return withProviderTransportTrace(data.data,r);}
-export async function submitH3TurboVideo(req: { model: string; prompt: string; images: string[]; audios: string[]; videos?: string[]; seconds?: string; frames?: number; seed?: number; resolution: string; ratio: string }, transport: ProviderSubmissionTransport = {}) {
+export async function submitH3TurboVideo(req: { model: string; prompt?: string; images: string[]; audios: string[]; videos?: string[]; seconds?: string; frames?: number; seed?: number; resolution: string; ratio: string; wuxia?: boolean }, transport: ProviderSubmissionTransport = {}) {
   const r = await fetch('/api/proxy/video/h3-lowprice/submit', {
     method: 'POST', headers: providerSubmissionHeaders(transport), body: JSON.stringify(req), signal: transport.signal,
   });
@@ -1831,6 +1913,7 @@ export async function queryAnimateMotionTransfer(
 }
 
 export type Hunyuan3DModel = 'miora-3d' | 'hunyuan3d-v3.1-text-to-3d' | 'hunyuan3d-v3.1-image-to-3d'
+  | 'hunyuan3d-v3.6-text-to-3d' | 'hunyuan3d-v3.6-image-to-3d'
   | 'hitem3d-v2-image-to-3d' | 'hitem3d-v2-multi-image-to-3d' | 'hitem3d-portrait-v2.1-image-to-3d' | 'hitem3d-portrait-v2.1-multi-image-to-3d'
   | 'meshy-6-global-image-to-3d' | 'meshy-6-global-text-to-3d' | `tripo-${string}`;
 export interface Hunyuan3DSubmitRequest {
@@ -1879,7 +1962,8 @@ export async function submitHunyuan3D(req: Hunyuan3DSubmitRequest, transport: Pr
 }
 
 export async function queryHunyuan3D(taskId: string, transport: ProviderSubmissionTransport & { model?: string } = {}): Promise<Hunyuan3DQueryResult> {
-  const r = await fetch(`/api/proxy/3d/seedance-nz/status/${encodeURIComponent(taskId)}${(transport.model?.startsWith('tripo-') || transport.model === 'miora-3d') ? `?model=${encodeURIComponent(transport.model)}` : ''}`, { signal: transport.signal });
+  const includeModel = transport.model && (transport.model.startsWith('tripo-') || transport.model === 'miora-3d' || [dec02.hunyuan.text, dec02.hunyuan.image].includes(transport.model));
+  const r = await fetch(`/api/proxy/3d/seedance-nz/status/${encodeURIComponent(taskId)}${includeModel ? `?model=${encodeURIComponent(transport.model!)}` : ''}`, { signal: transport.signal });
   const data = await safeJsonResponse(r, 'Hunyuan 3D 查询');
   if (!r.ok && !data?.data?.recoverable) throw providerResponseError(r, data);
   return withProviderTransportTrace(data.data || { status: 'failed', error: data?.error }, r);
@@ -1962,13 +2046,16 @@ export async function queryMinimaxH3ContextIr(
 // 完全对齐主项目 gpt-image-2-web 的 runSuno / runSunoCover / runSunoExtend
 // ========================================================================
 export type AudioMode = 'generate' | 'cover' | 'extend';
-export type AudioProviderMode = 'suno' | 'seed-audio' | 'whisper' | 'qwen3-tts' | 'gemini-tts' | 'minimax' | 'mureka' | 'lyria';
+export type AudioProviderMode = 'suno' | 'seed-audio' | 'whisper' | 'qwen3-tts' | 'gemini-tts' | 'minimax' | 'mureka' | 'lyria' | 'mai-transcribe';
 export type SunoPlatform = 'zhenzhen' | 'seedance-nz';
 export type WhisperResponseFormat = 'json' | 'verbose_json' | 'srt' | 'text' | 'vtt';
 
 export interface WhisperTranscribeRequest {
   audioUrl: string;
-  model?: 'whisper-1';
+  model?: 'whisper-1' | 'mai-transcribe-2.5';
+  language?: string;
+  timestampGranularities?: ('word' | 'segment')[];
+  diarize?: boolean;
   responseFormat?: WhisperResponseFormat;
 }
 
@@ -1976,13 +2063,17 @@ export interface WhisperTranscriptSegment {
   start: number;
   end: number;
   text: string;
+  speaker?: string;
 }
 
 export type WhisperTranscriptAttribution = 'provider-segments' | 'untimed';
 
 export interface WhisperTranscribeResult extends ProviderTransportTrace {
   text: string;
-  model: 'whisper-1';
+  model: 'whisper-1' | 'mai-transcribe-2.5';
+  words?: Array<{ start: number; end: number; word: string; speaker?: string }>;
+  language?: string;
+  duration?: number;
   responseFormat: WhisperResponseFormat;
   segments?: WhisperTranscriptSegment[];
 }
@@ -2014,7 +2105,8 @@ export function buildWhisperTranscriptEvidence(result: WhisperTranscribeResult):
     const remaining = 1_000_000 - totalTextLength;
     if (remaining <= 0) break;
     const text = rawText.slice(0, Math.min(4000, remaining));
-    segments.push({ start, end, text });
+    const speaker = typeof segment.speaker === 'string' ? segment.speaker.slice(0, 80) : '';
+    segments.push({ start, end, text, ...(speaker ? { speaker } : {}) });
     totalTextLength += text.length;
   }
   if (!segments.length) {
@@ -2026,9 +2118,9 @@ export function buildWhisperTranscriptEvidence(result: WhisperTranscribeResult):
   }
   return {
     text: [
-      '以下为 Whisper 返回的语音分段时间窗（非逐词时间戳）：',
+      result.model === 'mai-transcribe-2.5' ? 'MAI · transcript segments:' : '以下为 Whisper 返回的语音分段时间窗（非逐词时间戳）：',
       ...segments.map((segment) => (
-        `[${formatWhisperTimecode(segment.start)} - ${formatWhisperTimecode(segment.end)}] ${segment.text}`
+        `[${formatWhisperTimecode(segment.start)} - ${formatWhisperTimecode(segment.end)}] ${segment.speaker ? segment.speaker + ' · ' : ''}${segment.text}`
       )),
     ].join('\n'),
     segments,
@@ -2036,15 +2128,12 @@ export function buildWhisperTranscriptEvidence(result: WhisperTranscribeResult):
   };
 }
 
-export function buildWhisperTranscribeRequestBody(req: WhisperTranscribeRequest): {
-  audioUrl: string;
-  model: 'whisper-1';
-  response_format: WhisperResponseFormat;
-} {
+export function buildWhisperTranscribeRequestBody(req: WhisperTranscribeRequest) {
   return {
     audioUrl: req.audioUrl,
     model: req.model || 'whisper-1',
     response_format: req.responseFormat || 'json',
+    ...(req.model === 'mai-transcribe-2.5' ? { language: req.language, timestampGranularities: req.timestampGranularities, diarize: req.diarize } : {}),
   };
 }
 
@@ -2346,6 +2435,9 @@ export interface SeedAudioSubmitRequest {
 }
 
 export type SeedanceNzAudioModel =
+  | 'bytedance-seed/seed-tts-3-0'
+  | 'dola-seed-audio-1.5' | 'dola-seed-audio-1.5-video-dubbing' | 'dola-seed-audio-1.5-separation'
+  | 'dola-seed-audio-1.5-video-voice-over' | 'doubao-seed-audio-1.5-video-voice-over'
   | 'doubao-voice-clone'
   | 'doubao-seed-icl-2.0'
   | 'doubao-seed-audio-1.0'
@@ -2361,6 +2453,8 @@ export type SeedanceNzAudioModel =
   | 'mureka-v9-bgm';
 
 export interface SeedanceNzAudioSubmitRequest {
+  seedAudio15?: Record<string, unknown>;
+  videoUrls?: string[];
   geminiTts?: Record<string,any>;
   model: SeedanceNzAudioModel;
   qwenAudio31?: Record<string, string | number | boolean>;
@@ -2405,6 +2499,7 @@ export interface SeedanceNzAudioTrack {
 }
 
 export interface SeedanceNzAudioQueryResult extends ProviderTransportTrace {
+  videoUrl?: string;
   status: 'pending' | 'running' | 'materializing' | 'succeeded' | 'failed' | string;
   progress?: string | number;
   audioUrl?: string | null;
@@ -2441,9 +2536,10 @@ export async function querySeedanceNzAudio(
 ): Promise<SeedanceNzAudioQueryResult> {
   const query = new URLSearchParams();
   const qwen31 = nov19Models.audio.models.includes(recipe.model || '');
-  if (qwen31 || recipe.model === 'doubao-voice-clone' || recipe.model === 'doubao-seed-icl-2.0') query.set('model', recipe.model!);
-  if ((recipe.model === 'doubao-seed-icl-2.0' || qwen31) && recipe.outputFormat === 'pcm') {
-    query.set('outputFormat', 'pcm'); query.set('sampleRate', recipe.sampleRate || (qwen31 ? recipe.model?.endsWith('-next') ? '48000' : '22050' : '24000'));if(recipe.channels)query.set('channels',recipe.channels);
+  const seed15 = [dec02.audio.generate, dec02.audio.dub, dec02.audio.split, ...dec02.audio.voiceOver].includes(recipe.model || '');
+  if (seed15 || qwen31 || recipe.model === seedTts3.model || recipe.model === 'doubao-voice-clone' || recipe.model === 'doubao-seed-icl-2.0') query.set('model', recipe.model!);
+  if ((seed15 || recipe.model === 'doubao-seed-icl-2.0' || qwen31) && recipe.outputFormat === 'pcm') {
+    query.set('outputFormat', 'pcm'); query.set('sampleRate', recipe.sampleRate || (seed15 ? '44100' : qwen31 ? recipe.model?.endsWith('-next') ? '48000' : '22050' : '24000'));if(recipe.channels)query.set('channels',recipe.channels);
   }
   const r = await fetch(`/api/proxy/audio/seed-audio/status/${encodeURIComponent(taskId)}${query.size ? `?${query}` : ''}`, { signal: transport.signal });
   const data = await safeJsonResponse(r, '贞贞的平价AI小屋音频任务查询');

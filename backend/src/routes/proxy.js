@@ -22,6 +22,9 @@ const {isSvgBuffer,validateSvgBuffer,prepareGlbBuffer}=require('../providers/pro
 const { contract: motionVideoContract, motionConnectionRef, motionError } = require('../providers/motionVideoContract');
 const { writeMotionVideoMetadata } = require('../services/motionVideoMetadata');
 const nbDoubao = require('../shared/nbLowpriceDoubaoContract.json');
+const banana3Workshop = require('../shared/banana3WorkshopContract.json');
+const banana3Budget = require('../shared/banana3BudgetContract.json');
+const seedTts3 = require('../shared/seedTts3Contract.json');
 const { wrapPcm16MonoWav,wrapPcm16Wav, hasAudioContainerHeader } = require('../utils/pcmAudio');
 const {
   DEFAULT_PROVIDER_LLM_TIMEOUT_MS,
@@ -1135,7 +1138,7 @@ async function readBoundedProviderResponse(response, label, options = {}) {
     options.maxBytes,
     PROXY_PROVIDER_JSON_MAX_BYTES,
     1,
-    8 * 1024 * 1024,
+    options.banana3NativeImage === true ? BANANA3_NATIVE_REPLY_MAX_BYTES : 8 * 1024 * 1024,
   );
   const allowShortForTests = options.allowShortProviderTimeoutsForTests === true;
   const deadlineMs = normalizeProviderMediaTimeoutMs(options.deadlineMs, {
@@ -2174,7 +2177,7 @@ function retryableImageOutputError(error) {
   return retryableRemoteOutputError(error);
 }
 
-async function saveRemoteImageDetailed(url, _providerFetchImpl, materializationKey = '', signal) {
+async function saveRemoteImageDetailed(url, _providerFetchImpl, materializationKey = '', signal, dimensions) {
   let lastError = null;
   const deadlineAt = remoteOutputDeadlineAt();
   const retryDelays = remoteOutputRetryDelays();
@@ -2200,6 +2203,14 @@ async function saveRemoteImageDetailed(url, _providerFetchImpl, materializationK
       throwIfProxyRequestAborted(signal);
       const buf = remote.buffer;
       const ext = verifiedProxyMediaExtension(remote);
+      if (dimensions) {
+        if (ext !== 'png') throw Object.assign(new Error('香蕉3图层输出不是 PNG'), { status: 502 });
+        const { width, height } = await require('sharp')(buf, { failOn: 'error' }).metadata();
+        if (dimensions.width && (dimensions.width !== width || dimensions.height !== height)) {
+          throw Object.assign(new Error('香蕉3图层尺寸不一致'), { status: 502 });
+        }
+        Object.assign(dimensions, { width, height });
+      }
       if (ext === 'svg') await validateSvgBuffer(buf);
       return { url: storeMaterializedOutputBuffer(buf, 'img', ext, materializationKey), error: null };
     } catch (error) {
@@ -2564,10 +2575,11 @@ function summarizeImageRef(ref, index) {
   return `#${index + 1} ${opaqueDiagnosticSummary('ref', text)}`;
 }
 
-async function collectConvertedImageRefs(refs, label = '参考图') {
+async function collectConvertedImageRefs(refs, label = '参考图', { maxTotalBytes } = {}) {
   if (!Array.isArray(refs) || refs.length === 0) return [];
   const convertedRefs = [];
   const failedRefs = [];
+  let totalBytes = 0;
   for (let i = 0; i < refs.length; i++) {
     const ref = refs[i];
     try {
@@ -2581,10 +2593,15 @@ async function collectConvertedImageRefs(refs, label = '参考图') {
         failedRefs.push({ index: i, ref, reason: `非图片内容 ${conv.mime}` });
         continue;
       }
+      totalBytes += conv.buf.length;
+      if (maxTotalBytes != null && totalBytes > maxTotalBytes) break;
       convertedRefs.push({ ...conv, index: i, ref });
     } catch (error) {
       failedRefs.push({ index: i, ref, reason: error?.message || '读取异常' });
     }
+  }
+  if (maxTotalBytes != null && totalBytes > maxTotalBytes) {
+    throw Object.assign(new Error(`${label}合计不得超过 ${maxTotalBytes / 1024 / 1024} MiB`), { status: 400 });
   }
   if (refs.length > 0 && convertedRefs.length === 0) {
     const preview = failedRefs
@@ -3093,6 +3110,95 @@ async function normalizeLlmMessageImages(messages) {
   return messages;
 }
 
+const BANANA3_NATIVE_IMAGE_BYTES = 64 * 1024 * 1024;
+const BANANA3_NATIVE_REPLY_MAX_BYTES = Math.ceil(BANANA3_NATIVE_IMAGE_BYTES * 4 / 3) + 1024 * 1024;
+const BANANA3_NATIVE_IMAGE_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
+function banana3WorkshopTier(model) {
+  return banana3Workshop.models.find(({ id }) => id === model);
+}
+
+function banana3WorkshopInputError(message) {
+  return Object.assign(new Error(message), { status: 400 });
+}
+
+async function callBanana3Workshop({ tier, prompt, ar, refs, auth, signal }) {
+  const hasRefs = refs.length > 0;
+  const ratio = ar || banana3Workshop.defaultRatio;
+  const ratioAllowed = banana3Workshop.ratios.includes(ratio)
+    || (hasRefs && banana3Workshop.nativeExtraRatios.includes(ratio));
+  if (!ratioAllowed) throw banana3WorkshopInputError('不支持该香蕉3画面比例');
+  if (typeof prompt !== 'string' || !prompt.trim()) throw banana3WorkshopInputError('香蕉3需要非空提示词');
+  if (refs.length > banana3Workshop.maxReferences) {
+    throw banana3WorkshopInputError(`香蕉3最多支持 ${banana3Workshop.maxReferences} 张参考图`);
+  }
+  let body = { model: tier.id, prompt, aspect_ratio: ratio, image_size: tier.size };
+  if (hasRefs) {
+    const converted = await collectConvertedImageRefs(refs, '香蕉3参考图', { maxTotalBytes: BANANA3_NATIVE_IMAGE_BYTES });
+    const parts = [];
+    for (const { buf, mime } of converted) {
+      if (!BANANA3_NATIVE_IMAGE_MIME_TYPES.has(mime)) {
+        throw banana3WorkshopInputError('香蕉3参考图仅支持 PNG、JPEG 或 WebP');
+      }
+      parts.push({ inlineData: { mimeType: mime, data: buf.toString('base64') } });
+    }
+    parts.push({ text: prompt });
+    body = {
+      contents: [{ role: 'user', parts }],
+      generationConfig: {
+        imageConfig: { aspectRatio: ratio, imageSize: tier.size },
+        responseModalities: ['IMAGE'],
+      },
+    };
+  }
+  return fetchProviderResponse(
+    `${config.ZHENZHEN_BASE_URL}${hasRefs ? banana3Workshop.nativePath : banana3Workshop.generationsPath}`,
+    {
+      method: 'POST',
+      redirect: 'error',
+      headers: { 'Content-Type': 'application/json', Authorization: auth },
+      body: JSON.stringify(body),
+      signal,
+    },
+    'Workshop Nano Banana 3',
+    { noRetry: true, longResponseWindow: true },
+  );
+}
+
+function banana3NativeImageResults(result) {
+  if (imageApiFailed(result)) return result;
+  const data = [];
+  for (const candidate of Array.isArray(result?.candidates) ? result.candidates : []) {
+    const parts = candidate?.content?.parts;
+    for (const part of Array.isArray(parts) ? parts : []) {
+      if (part?.thought) continue;
+      const inline = part?.inlineData || part?.inline_data;
+      if (BANANA3_NATIVE_IMAGE_MIME_TYPES.has(inline?.mimeType || inline?.mime_type) && typeof inline.data === 'string') {
+        data.push({ b64_json: inline.data });
+        continue;
+      }
+      // The reference node observed this exact signed-image CDN fallback.
+      // Never treat an arbitrary URL in model-generated text as trusted output.
+      if (typeof part?.text !== 'string') continue;
+      for (const [, raw] of part.text.matchAll(/!\[image\d+\]\((https:\/\/[^\s)]+)\)/g)) {
+        try {
+          const url = new URL(raw);
+          if (url.host === 'webstatic.aiproxy.vip' && url.pathname.startsWith('/output/') && !url.username && !url.password) {
+            data.push({ url: raw });
+          }
+        } catch { /* malformed URL */ }
+      }
+    }
+  }
+  return { data };
+}
+
+async function parseImageSubmitResponse(response, label, model, refs) {
+  if (!banana3WorkshopTier(model) || !refs.length) return parseJsonResponse(response, label);
+  const payload = await parseJsonResponse(response, label, { banana3NativeImage: true, maxBytes: BANANA3_NATIVE_REPLY_MAX_BYTES });
+  return banana3NativeImageResults(payload);
+}
+
 function geminiOfficialImageSize(model, value) {
   if (String(model || '').trim() === 'gemini-3.1-flash-lite-image') return '1K';
   const raw = String(value || '').trim();
@@ -3137,6 +3243,11 @@ async function callImageUpstreamAsync({ apiKey, finalApiModel, paramKind, prompt
   const lvlLower = String(image_size || '1K').toLowerCase();
   const lvlUpper = String(image_size || '2K').toUpperCase();
   const hasRefs = Array.isArray(refs) && refs.length > 0;
+
+  const banana3Tier = banana3WorkshopTier(finalApiModel);
+  if (banana3Tier) {
+    return callBanana3Workshop({ tier: banana3Tier, prompt, ar, refs, auth, signal });
+  }
 
   // ===== GPT Image 2.5（贞贞的AI工坊同步协议）=====
   // 无参考图使用 JSON /generations；有参考图使用 multipart /edits，绝不附加 async 查询参数或白图占位。
@@ -3412,12 +3523,18 @@ router.post('/image/seedance-nz/submit', async (req, res) => {
 router.get('/image/seedance-nz/status/:tid', async (req, res) => {
   const settings = loadRawSettings();
   const remembered = recallTaskMeta(req.params.tid, 'seedance-nz-image');
+  const benModel = require('../shared/relayBenContract.json').ben.model;
+  const explicitModel = [benModel, banana3Budget.layers].includes(req.query.model) ? req.query.model : undefined;
+  if (explicitModel && remembered?.model && remembered.model !== explicitModel) {
+    return res.status(400).json({ success: false, error: '图像任务模型不匹配' });
+  }
+  const resultModel = explicitModel || remembered?.model;
   const apiKey = String(remembered?.apiKey || settings?.zhenzhenSd2ApiKey || '').trim();
   if (!apiKey) {
     return res.status(400).json({ success: false, error: '缺少贞贞的平价AI小屋 API Key' });
   }
   try {
-    const result = await seedanceNz.queryImageTask(req.params.tid, apiKey, { signal: req.t8AbortSignal, model: remembered?.model });
+    const result = await seedanceNz.queryImageTask(req.params.tid, apiKey, { signal: req.t8AbortSignal, model: resultModel });
     if (result.status === 'succeeded') {
       if (result.operationResult && typeof result.operationResult === 'object' && result.operationResult.image_id) {
         return res.json({
@@ -3445,12 +3562,14 @@ router.get('/image/seedance-nz/status/:tid', async (req, res) => {
       }
       const urls = [];
       const failures = [];
+      const layerDimensions = resultModel === banana3Budget.layers ? {} : undefined;
       for (const [index, remoteUrl] of remoteImageUrls.entries()) {
         const saved = await saveRemoteImageDetailed(
           remoteUrl,
           seedanceNz.fetchRemote,
           `seedance-nz-image:${req.params.tid}:${index}`,
           req.t8AbortSignal,
+          layerDimensions,
         );
         if (saved.url) urls.push(saved.url);
         else if (saved.error) failures.push(saved.error);
@@ -4474,6 +4593,9 @@ router.get('/video/motion/status/:tid', async (req, res) => {
 for(const {family,provider,submit,query} of [
  {family:'h3-lowprice',provider:'h3-lowprice-nz',submit:seedanceNz.submitH3TurboVideoTask,query:seedanceNz.queryH3TurboVideoTask},
  {family:'heygen',provider:'heygen-nz',submit:seedanceNz.submitHeygenVideoTask,query:seedanceNz.queryHeygenVideoTask},
+ {family:'happywan',provider:'happywan-nz',submit:seedanceNz.submitHappyWanVideoTask,query:seedanceNz.queryHappyWanVideoTask},
+ {family:'magi',provider:'magi-nz',submit:seedanceNz.submitMagi2VideoTask,query:seedanceNz.queryMagi2VideoTask},
+ {family:'media-dec06',provider:'media-dec06-nz',submit:seedanceNz.submitDec06VideoTask,query:seedanceNz.queryDec06VideoTask},
 ]) {
 router.post(`/video/${family}/submit`, async (req, res) => {
   const apiKey = String(loadRawSettings()?.zhenzhenSd2ApiKey || '').trim();
@@ -5141,7 +5263,7 @@ router.post('/audio/seed-audio/submit', async (req, res) => {
     return res.status(400).json({ success: false, error: '请先在 API 设置中填写“贞贞的平价AI小屋 API Key”' });
   }
   try {
-    const result = await seedanceNz.submitAudioTask(req.body || {}, apiKey);
+    const result = await seedanceNz.submitAudioTask(req.body || {}, apiKey, { signal: req.t8AbortSignal });
     rememberTaskKey(result.taskId, apiKey, {
       provider: 'seed-audio-nz',
       model: result.model,
@@ -5172,7 +5294,7 @@ async function materializeSeedanceNzAudioResults(result, taskId) {
     .map((value) => String(value || '').trim())
     .filter(Boolean);
   if (remoteUrls.length === 0) {
-    if (String(result?.resultText || '').trim()) return { audioUrls: [], failures: [] };
+    if (String(result?.resultText || '').trim() || result?.videoUrl) return { audioUrls: [], failures: [] };
     return { audioUrls: [], failures: [completedRemoteOutputError({ itemCount: 0 }, 'audio')] };
   }
   const audioUrls = [];
@@ -5197,25 +5319,31 @@ router.get('/audio/seed-audio/status/:tid', async (req, res) => {
   const apiKey = String(remembered?.apiKey || settings?.zhenzhenSd2ApiKey || '').trim();
   if (!apiKey) return res.status(400).json({ success: false, error: '缺少贞贞的平价AI小屋 API Key' });
   try {
-    const recoveredModel = [...nov19.audio.models,'doubao-voice-clone', 'doubao-seed-icl-2.0'].includes(String(req.query.model)) ? String(req.query.model) : '';
+    const dec02 = require('../providers/dec02Media');
+    const recoveredModel = [...dec02.audioModels, ...nov19.audio.models, seedTts3.model, 'doubao-voice-clone', 'doubao-seed-icl-2.0'].includes(String(req.query.model)) ? String(req.query.model) : '';
     const model = remembered?.model || recoveredModel;
-    const result = await seedanceNz.queryAudioTask(req.params.tid, apiKey, { model,
-      outputFormat: remembered?.outputFormat || ((model === nbDoubao.audio.iclModel || nov19.audio.models.includes(model)) && req.query.outputFormat === 'pcm' ? 'pcm' : ''),
+    const seed15 = dec02.audioModels.includes(model);
+    const result = await seedanceNz.queryAudioTask(req.params.tid, apiKey, { model, signal: req.t8AbortSignal,
+      outputFormat: remembered?.outputFormat || ((seed15 || model === nbDoubao.audio.iclModel || nov19.audio.models.includes(model)) && req.query.outputFormat === 'pcm' ? 'pcm' : ''),
       channels: remembered?.channels || (nov19.audio.models.includes(model) ? req.query.channels : undefined),
-      sampleRate: remembered?.sampleRate || (nov19.audio.models.includes(model)?req.query.sampleRate:undefined) || (model === nbDoubao.audio.iclModel && nbDoubao.audio.iclFields.sample_rate.options.includes(String(req.query.sampleRate)) ? String(req.query.sampleRate) : undefined),
+      sampleRate: remembered?.sampleRate || ((seed15 || nov19.audio.models.includes(model)) ? req.query.sampleRate : undefined) || (model === nbDoubao.audio.iclModel && nbDoubao.audio.iclFields.sample_rate.options.includes(String(req.query.sampleRate)) ? String(req.query.sampleRate) : undefined),
     });
     const materialized = await materializeSeedanceNzAudioResults(result, req.params.tid);
+    const video = model === dec02.contract.audio.dub && result.status === 'succeeded'
+      ? await materializeRemoteTaskOutput({ status: result.status, remoteUrl: result.videoUrl, kind: 'video', materializationKey: `seed-audio-15-dub:${req.params.tid}` })
+      : {};
     const responseData = {
       status: result.status,
       progress: safeDiagnosticText(result.progress || '', 80, [apiKey]),
       audioUrl: materialized.audioUrls[0] || '',
       audioUrls: materialized.audioUrls,
+      ...(video.url ? { videoUrl: video.url } : {}),
       resultText: safeDiagnosticText(result.resultText || '', 100_000, [apiKey]),
       tracks: materialized.audioUrls.map((audioUrl, index) => ({
         id: `${req.params.tid}:${index}`,
         clipId: req.params.tid,
         audioUrl,
-        title: `${remembered?.model || '音频'} #${index + 1}`,
+        title: safeDiagnosticText(result.audioTitles?.[index] || `${remembered?.model || (model === seedTts3.model || seed15 ? model : '音频')} #${index + 1}`, 100, [apiKey]),
       })),
       failReason: result.status === 'failed'
         ? safeDiagnosticText(result.failReason || '音频任务失败', 240, [apiKey])
@@ -5223,8 +5351,8 @@ router.get('/audio/seed-audio/status/:tid', async (req, res) => {
       model,
       ...seedanceNzTrace(result),
     };
-    if (materialized.failures.length) {
-      return sendCompletedRemoteOutputFailure(res, materialized.failures[0], responseData, {
+    if (video.failure || materialized.failures.length) {
+      return sendCompletedRemoteOutputFailure(res, video.failure || materialized.failures[0], responseData, {
         defaultCode: 'seed_audio_output_unusable',
         defaultMessage: '音频结果无法完整保存。',
       });
@@ -5260,6 +5388,7 @@ router.post('/audio/whisper/transcribe', async (req, res) => {
         model: result.model,
         responseFormat: result.responseFormat,
         segments: Array.isArray(result.segments) ? result.segments : [],
+        ...(result.words ? { words: result.words, language: result.language, duration: result.duration } : {}),
         ...seedanceNzTrace(result),
       },
     });
@@ -5321,7 +5450,7 @@ router.post('/image', async (req, res) => {
         error: providerError.message,
       });
     }
-    const data = await parseJsonResponse(r, 'Image generation');
+    const data = await parseImageSubmitResponse(r, 'Image generation', finalApiModel, refs);
     const norm = await normalizeImageResponse(data, { signal: req.t8AbortSignal });
     if (norm.kind === 'failed') {
       await invalidateZhenzhenProviderKey(providerContext, apiKey, norm.error);
@@ -5394,7 +5523,7 @@ router.post('/image/submit', async (req, res) => {
       );
       return res.status(r.status).json({ success: false, error: providerError.message });
     }
-    const data = await parseJsonResponse(r, 'Image submit');
+    const data = await parseImageSubmitResponse(r, 'Image submit', finalApiModel, refs);
 
     const norm = await normalizeImageResponse(data, { signal: req.t8AbortSignal });
     if (norm.kind === 'failed') {

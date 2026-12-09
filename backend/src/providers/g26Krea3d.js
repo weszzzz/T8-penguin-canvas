@@ -1,6 +1,6 @@
 'use strict';
 const contract = require('../shared/g26Krea3dContract.json');
-const imageModels = [...contract.g26.models, ...contract.krea.models, contract.zimage.model];
+const imageModels = [...contract.g26.models, ...contract.krea.models, contract.zimage.model, contract.anima.model, contract.anima.baseModel];
 const models3d = [...contract.hitem.models, ...contract.meshy.models];
 const fail = message => { throw Object.assign(new Error(message), { status: 400 }); };
 const integer = (value, min, max, name) => {
@@ -39,7 +39,7 @@ function buildImage(request) {
   const refs = sources(request), payload = { model, prompt: request.prompt.trim() };
   let maxReferenceBytes = 50 * 1024 * 1024;
   if (contract.g26.models.includes(model)) {
-    const lowprice = model === contract.g26.models[0], mode = choice(request.output_mode ?? 'image', lowprice ? ['image','gif'] : ['image','gif','svg'], 'output mode');
+    const lowprice = model === contract.g26.models[0], mode = choice(request.output_mode ?? 'image', ['image','gif','svg'], 'output mode');
     if (!lowprice && payload.prompt.length > contract.g26.maxOfficialPrompt) fail('Official G2.6 prompt exceeds 32000 characters');
     if (refs.length > (lowprice ? contract.g26.lowpriceMaxReferences : 16) || mode !== 'image' && refs.length) fail('Incorrect G2.6 reference count; GIF/SVG are text-only');
     if (lowprice) {
@@ -47,6 +47,10 @@ function buildImage(request) {
       if (request.n !== undefined && request.n !== 1) fail('LowPrice requires n=1');
       if (mode === 'gif') {
         payload.size = 'auto'; payload.output_format = 'gif';
+      } else if (mode === 'svg') {
+        if (request.mask_url || request.markup_url || request.output_compression !== undefined) fail('SVG is text-only and does not support compression');
+        payload.size = choice(request.size ?? 'auto', contract.g26.sizes.filter(v => v !== 'custom'), 'size');
+        payload.output_format = 'svg'; payload.svg = { model: 'gpt-5.4-mini' };
       } else {
         payload.resolution = choice(request.resolution ?? '1k', contract.g26.resolutions, 'resolution');
         payload.size = choice(request.size ?? '1:1', contract.g26.sizes.filter(v => v !== 'custom'), 'size');
@@ -98,6 +102,9 @@ function buildImage(request) {
     if (request.negative_prompt !== undefined && typeof request.negative_prompt !== 'string') fail('Negative prompt must be text');
     if (request.negative_prompt?.trim()) payload.negative_prompt = request.negative_prompt.trim();
     maxReferenceBytes = contract.krea.maxReferenceBytes;
+  } else if (model === contract.anima.model || model === contract.anima.baseModel) {
+    if (refs.length || model === contract.anima.baseModel && request.refImages != null && (!Array.isArray(request.refImages) || request.refImages.length)) fail('Anima does not accept reference images');
+    payload.metadata = { ratio: choice(request.ratio ?? request.metadata?.ratio ?? contract.anima.defaultRatio, contract.anima.ratios, 'ratio') };
   } else {
     if (refs.length) fail('Z-image does not accept references');
     payload.metadata = { ratio: choice(request.ratio ?? request.metadata?.ratio ?? '1:1',contract.zimage.ratios,'ratio') };

@@ -2,6 +2,7 @@ import SD25_FLASH from '../../backend/src/shared/seedance25FlashContract.json';
 import H3_TURBO_CONTRACT from '../../backend/src/shared/h3TurboContract.json';
 import PREVIEW_MUSE_FLUX from '../../backend/src/shared/previewMuseFluxContract.json';
 import G26_KREA_3D from '../../backend/src/shared/g26Krea3dContract.json';
+import DEC02_MEDIA from '../../backend/src/shared/dec02MediaContract.json';
 import FLASH_VIDEO from '../../backend/src/shared/flashVideoContract.json';
 /**
  * 模型注册表 - 集中定义可扩展模型清单
@@ -11,17 +12,34 @@ import FLASH_VIDEO from '../../backend/src/shared/flashVideoContract.json';
 import NB_FLUX_VIDU from '../../backend/src/shared/nb21FluxViduQ4Contract.json';
 import TOPAZ_VIDEO from '../../backend/src/shared/topazVideoContract.json';
 import NOV21 from '../../backend/src/shared/nov21ModelsContract.json';
+import GK_V15_EDIT from '../../backend/src/shared/grok15ImageEditContract.json';
+import relayBen from '../../backend/src/shared/relayBenContract.json';
+import DEC06 from '../../backend/src/shared/dec06MediaContract.json';
+import MAGI2 from '../../backend/src/shared/magi2Contract.json';
+import HAPPYWAN from '../../backend/src/shared/happyWanContract.json';
+import BANANA3_WORKSHOP from '../../backend/src/shared/banana3WorkshopContract.json';
+import BANANA3_BUDGET from '../../backend/src/shared/banana3BudgetContract.json';
+export { BANANA3_WORKSHOP };
+export { BANANA3_BUDGET };
+export const BANANA3_BUDGET_OPTIONS = [
+  { value: BANANA3_BUDGET.lowprice, label: BANANA3_BUDGET.lowprice, sizes: BANANA3_BUDGET.resolutions },
+  { value: BANANA3_BUDGET.layers, label: BANANA3_BUDGET.layers, sizes: BANANA3_BUDGET.layerResolutions, maxReferenceImages: 1 },
+];
+import { happyWanProfile } from '../../backend/src/shared/happyWanContract.mjs';
 import NOV19 from '../../backend/src/shared/nov19ModelsContract.json';
 export const KLING_IMAGE_MODEL=NOV19.kling.model;
 export const QWEN_AUDIO31_MODELS=NOV19.audio.models;
 import MAI_IMAGE from '../../backend/src/shared/maiImageContract.json';
 import MOSS_IMAGE from '../../backend/src/shared/mossImageContract.json';
 export const MOSS_IMAGE_MODEL = MOSS_IMAGE.model;
+export const MOSS_JC_IMAGE_MODEL = MOSS_IMAGE.jc.model;
 import NB_DOUBAO from '../../backend/src/shared/nbLowpriceDoubaoContract.json';
+import SEED_TTS_3 from '../../backend/src/shared/seedTts3Contract.json';
 export const NB_LOWPRICE_DOUBAO_CONTRACT = NB_DOUBAO;
 export const NB_LOWPRICE_MODELS = NB_DOUBAO.banana.models;
 export const isNbLowpriceModel = (model: string) => NB_LOWPRICE_MODELS.includes(model);
-export const SEED_AUDIO_MODELS = [NB_DOUBAO.audio.legacyModel, NB_DOUBAO.audio.cloneModel, NB_DOUBAO.audio.iclModel];
+export const SEED_AUDIO_15_MODELS = [DEC02_MEDIA.audio.generate, DEC02_MEDIA.audio.dub, DEC02_MEDIA.audio.split, ...DEC02_MEDIA.audio.voiceOver];
+export const SEED_AUDIO_MODELS = [NB_DOUBAO.audio.legacyModel, NB_DOUBAO.audio.cloneModel, NB_DOUBAO.audio.iclModel, SEED_TTS_3.model, ...SEED_AUDIO_15_MODELS];
 export const MAI_IMAGE_MODELS = [...MAI_IMAGE.models,...NOV19.mai.models];
 export const MAI_IMAGE_TAB = MAI_IMAGE.models[0];
 export const isMaiImageModel = (model: string) => MAI_IMAGE_MODELS.includes(model);
@@ -50,7 +68,7 @@ export type ProviderType = 'zhenzhen' | 'llm-direct' | 'runninghub';
 export const PREVIEW_IMAGE_MODELS = [PREVIEW_MUSE_FLUX.hy.model, PREVIEW_MUSE_FLUX.muse.imageModel];
 export const FLUX_IMAGE_VARIANTS = PREVIEW_MUSE_FLUX.flux.models;
 export const MUSE_VIDEO_MODEL = PREVIEW_MUSE_FLUX.muse.videoModel;
-export type ImageParamKind = 'gpt-size' | 'gpt-image-2.5' | 'banana-ratio' | 'grok-image' | 'seedream-v5' | 'seedream-layer' | 'qwen-image-3.0' | 'qwen-image-global-2.1' | 'flux-image' | 'mai-image' | 'kling-image' | 'moss-image' | 'h3-turbo-image' | 'preview-image' | 'g26-krea' | 'wan-image' | 'vosr2-upscale' | 'mj';
+export type ImageParamKind = 'gpt-size' | 'gpt-image-2.5' | 'banana-ratio' | 'grok-image' | 'seedream-v5' | 'seedream-layer' | 'qwen-image-3.0' | 'qwen-image-global-2.1' | 'flux-image' | 'mai-image' | 'kling-image' | 'moss-image' | 'h3-turbo-image' | 'preview-image' | 'g26-krea' | 'wan-image' | 'vosr2-upscale' | 'dec06-image' | 'mj';
 
 export interface ImageModelDef {
   id: string;             // 节点内部 id(如 'gpt-image-2')
@@ -174,6 +192,7 @@ export const ZHENZHEN_IMAGE_G25_LOWPRICE_MAX_IMAGES = 15;
 export const ZHENZHEN_IMAGE_G25_OFFICIAL_MAX_IMAGES = 16;
 export const ZHENZHEN_IMAGE_GK_V15_MODEL = 'zhenzhen-image-gk-v15';
 export const ZHENZHEN_IMAGE_GK_V15_EDIT_MODEL = 'zhenzhen-image-gk-v15-edit';
+export const ZHENZHEN_IMAGE_GK_V15_EDIT_MAX_IMAGES = GK_V15_EDIT.maxReferenceImages;
 export const ZHENZHEN_IMAGE_GK_V2_MODEL = 'zhenzhen-image-gk-v2';
 export const ZHENZHEN_IMAGE_GK_V2_EDIT_MODEL = 'zhenzhen-image-gk-v2-edit';
 export const ZHENZHEN_IMAGE_GK_V2_SEGMENT_MODEL = 'zhenzhen-image-gk-v2-segment';
@@ -208,9 +227,11 @@ export const ZHENZHEN_BUDGET_BANANA_PRO_MODEL_OPTIONS = [
 ] as const;
 export const ZHENZHEN_IMAGE_G2_MODEL_OPTIONS = ZHENZHEN_BUDGET_GPT2_MODEL_OPTIONS.slice(0, 2);
 export const ZHENZHEN_APIMART_IMAGE_MODELS = [
-  NOV21.longImage.model, ...G26_KREA_3D.g26.models, ...G26_KREA_3D.krea.models, G26_KREA_3D.zimage.model,
+  DEC06.image.rmbg, DEC06.image.kandinsky, DEC06.image.flux, DEC06.image.recraft, relayBen.ben.model,
+  NOV21.longImage.model, ...G26_KREA_3D.g26.models, ...G26_KREA_3D.krea.models, G26_KREA_3D.zimage.model, G26_KREA_3D.anima.model, G26_KREA_3D.anima.baseModel,
   ...PREVIEW_IMAGE_MODELS, ...FLUX_IMAGE_VARIANTS,
   MOSS_IMAGE_MODEL,
+  MOSS_JC_IMAGE_MODEL,
   ...NB_LOWPRICE_MODELS,
   KLING_IMAGE_MODEL,
   ...MAI_IMAGE_MODELS,
@@ -230,6 +251,7 @@ export const ZHENZHEN_APIMART_IMAGE_MODELS = [
 ] as const;
 export const VOSR2_IMAGE_UPSCALE_MODEL = 'vosr2-image-upscale';
 export const ZHENZHEN_BUDGET_IMAGE_MODELS = [
+  BANANA3_BUDGET.lowprice, BANANA3_BUDGET.layers,
   ...ZHENZHEN_IMAGE_G2_MODELS,
   ...ZHENZHEN_APIMART_IMAGE_MODELS,
   'qwen-image-global-2.1',
@@ -393,6 +415,22 @@ export const IMAGE_MODELS: ImageModelDef[] = [
     description: '高速生成,适合迭代',
   },
   {
+    id: BANANA3_WORKSHOP.family,
+    apiModel: BANANA3_WORKSHOP.models[0].id,
+    label: 'Nano Banana 3',
+    tabLabel: '香蕉3',
+    provider: 'zhenzhen',
+    paramKind: 'banana-ratio',
+    capabilities: ['t2i', 'i2i', 'edit'],
+    apiModelOptions: BANANA3_WORKSHOP.models.map(({ id, size }) => ({ value: id, label: id, sizes: [size] })),
+    aspectRatios: BANANA3_WORKSHOP.ratios,
+    defaultAspectRatio: BANANA3_WORKSHOP.defaultRatio,
+    sizes: BANANA3_WORKSHOP.models.map(({ size }) => size),
+    defaultSize: BANANA3_WORKSHOP.models[0].size,
+    supportsReference: true,
+    maxReferenceImages: BANANA3_WORKSHOP.maxReferences,
+  },
+  {
     id: 'nano-banana-pro',
     apiModel: 'nano-banana-pro',
     label: 'Nano Banana Pro',
@@ -419,10 +457,24 @@ export const IMAGE_MODELS: ImageModelDef[] = [
     id: FLUX3_IMAGE_MODEL, apiModel: FLUX3_IMAGE_MODEL,
     label: 'FLUX 3 Image', tabLabel: 'Flux', provider: 'zhenzhen', paramKind: 'flux-image',
     capabilities: ['t2i', 'i2i', 'edit'],
-    apiModelOptions: [FLUX3_IMAGE_MODEL, ...FLUX_IMAGE_VARIANTS].map(value => ({ value, label: value })),
+    apiModelOptions: [FLUX3_IMAGE_MODEL, ...FLUX_IMAGE_VARIANTS, DEC06.image.flux].map(value => ({ value, label: value, ...(value === DEC06.image.flux ? { maxReferenceImages: 10 } : {}) })),
     aspectRatios: NB_FLUX_VIDU.flux.ratios, defaultAspectRatio: 'auto',
     sizes: NB_FLUX_VIDU.flux.resolutions, defaultSize: '1k',
     supportsReference: true, maxReferenceImages: NB_FLUX_VIDU.flux.maxImages,
+  },
+  ...([['rmbg', 'RMBG', true], ['kandinsky', 'Kandinsky', true], ['recraft', 'Recraft', false]] as const).map(([key, label, supportsReference]): ImageModelDef => ({
+    id: DEC06.image[key], apiModel: DEC06.image[key], label, tabLabel: label, provider: 'zhenzhen', paramKind: 'dec06-image',
+    capabilities: supportsReference ? ['i2i'] : ['t2i'],
+    apiModelOptions: [{ value: DEC06.image[key], label: DEC06.image[key] }],
+    aspectRatios: [], defaultAspectRatio: '', sizes: [], defaultSize: '',
+    supportsReference, maxReferenceImages: supportsReference ? 1 : 0,
+  })),
+  {
+    id: relayBen.ben.model, apiModel: relayBen.ben.model, label: 'BEN', tabLabel: 'BEN',
+    provider: 'zhenzhen', paramKind: 'dec06-image', capabilities: ['i2i'],
+    apiModelOptions: [{ value: relayBen.ben.model, label: relayBen.ben.model }],
+    aspectRatios: [], defaultAspectRatio: '', sizes: [], defaultSize: '',
+    supportsReference: true, maxReferenceImages: 1,
   },
   {
     id: KLING_IMAGE_MODEL,apiModel:KLING_IMAGE_MODEL,label:'Kling Image',tabLabel:'Kling Image',provider:'zhenzhen',paramKind:'kling-image',capabilities:['t2i','i2i','edit'],apiModelOptions:[{value:KLING_IMAGE_MODEL,label:KLING_IMAGE_MODEL},{value:NOV21.longImage.model,label:NOV21.longImage.model,maxReferenceImages:3}],aspectRatios:[],defaultAspectRatio:'',sizes:[],defaultSize:'',supportsReference:true,maxReferenceImages:10,
@@ -441,6 +493,14 @@ export const IMAGE_MODELS: ImageModelDef[] = [
       capabilities:spec.tab==='z-image'?['t2i']:['t2i','i2i','edit'],apiModelOptions:models.map(value=>({value,label:value,maxReferenceImages:value===G26_KREA_3D.g26.models[0]?G26_KREA_3D.g26.lowpriceMaxReferences:value===G26_KREA_3D.zimage.model||value.endsWith('-t2i')?0:spec.tab==='krea'?8:16})),
       aspectRatios:[],defaultAspectRatio:'',sizes:[],defaultSize:'',supportsReference:spec.tab!=='z-image',maxReferenceImages:spec.tab==='gpt-image-2.6'?16:spec.tab==='krea'?8:0};
   }),
+  {
+    id: G26_KREA_3D.anima.tab, apiModel: G26_KREA_3D.anima.model,
+    label: G26_KREA_3D.anima.label, tabLabel: G26_KREA_3D.anima.label,
+    provider: 'zhenzhen', paramKind: 'g26-krea', capabilities: ['t2i'],
+    apiModelOptions: [G26_KREA_3D.anima.model, G26_KREA_3D.anima.baseModel].map(value => ({ value, label: value, maxReferenceImages: 0 })),
+    aspectRatios: G26_KREA_3D.anima.ratios, defaultAspectRatio: G26_KREA_3D.anima.defaultRatio,
+    sizes: [], defaultSize: '', supportsReference: false, maxReferenceImages: 0,
+  },
   ...PREVIEW_IMAGE_MODELS.map((id): ImageModelDef => ({
     id, apiModel: id, label: id === PREVIEW_MUSE_FLUX.hy.model ? 'Hunyuan Image' : 'Muse Image',
     tabLabel: id === PREVIEW_MUSE_FLUX.hy.model ? 'Hunyuan Image' : 'Muse Image', provider: 'zhenzhen', paramKind: 'preview-image',
@@ -460,7 +520,7 @@ export const IMAGE_MODELS: ImageModelDef[] = [
     id: MOSS_IMAGE_MODEL, apiModel: MOSS_IMAGE_MODEL,
     label: 'Moss Image', tabLabel: 'Moss Image', provider: 'zhenzhen', paramKind: 'moss-image',
     capabilities: ['t2i', 'i2i', 'edit'],
-    apiModelOptions: [{ value: MOSS_IMAGE_MODEL, label: MOSS_IMAGE_MODEL }],
+    apiModelOptions: [MOSS_IMAGE_MODEL, MOSS_JC_IMAGE_MODEL].map(value => ({ value, label: value })),
     aspectRatios: MOSS_IMAGE.ratios, defaultAspectRatio: MOSS_IMAGE.defaultRatio,
     sizes: [], defaultSize: '', supportsReference: true, maxReferenceImages: MOSS_IMAGE.maxImages,
   },
@@ -737,7 +797,7 @@ export const NBPRO_FAL_RESOLUTIONS = ['1K', '2K', '4K'];
 
 // ========== 视频 ==========
 // kind 决定上游 payload 协议(后端会根据 model 名自动识别,前端主要用于控制参数 UI 列表)
-export type VideoKind = 'veo' | 'grok' | 'sora' | 'seedance' | 'seedance25' | 'happyhorse' | 'hailuo' | 'flux3' | 'kling' | 'vidu' | 'upscaler' | 'wan' | 'animate' | 'muse' | 'h3-lowprice' | 'heygen';
+export type VideoKind = 'veo' | 'grok' | 'sora' | 'seedance' | 'seedance25' | 'happyhorse' | 'hailuo' | 'flux3' | 'kling' | 'vidu' | 'upscaler' | 'wan' | 'animate' | 'muse' | 'h3-lowprice' | 'heygen' | 'magi' | 'vivix' | 'pixverse' | 'happywan';
 
 // ---- Video FAL 渠道注册表 (1:1 对齐 gpt-image-2-web runVeo3Fal / runGrokFal / runSora2Fal) ----
 export interface VideoFalEndpointDef {
@@ -1609,6 +1669,45 @@ export const VIDEO_MODELS: VideoModelDef[] = [
     maxRefImages: 0,
   },
   {
+    id: HAPPYWAN.family, label: 'HappyWan', kind: 'happywan', provider: 'zhenzhen', builtinSource: 'seedance-nz',
+    apiModelOptions: HAPPYWAN.models.map(value => {
+      const profile = happyWanProfile(HAPPYWAN, value)!;
+      return {
+        value, label: value,
+        supportImages: profile.images > 0, maxRefImages: profile.images,
+        supportVideos: profile.videos > 0, maxRefVideos: profile.videos,
+        supportAudios: profile.audios > 0, maxRefAudios: profile.audios,
+        durations: [...(profile.prime ? [-1] : []), ...Array.from({ length: HAPPYWAN.duration.max - HAPPYWAN.duration.min + 1 }, (_, i) => i + HAPPYWAN.duration.min)],
+      };
+    }),
+    ratios: HAPPYWAN.ratios, defaultRatio: 'adaptive', defaultDuration: HAPPYWAN.duration.default,
+    resolutions: HAPPYWAN.resolutions, defaultResolution: '720p',
+    supportImages: true, supportVideos: true, maxRefImages: HAPPYWAN.reference.images,
+  },
+  {
+    id: 'vivix', label: 'Vivix', kind: 'vivix', provider: 'zhenzhen', builtinSource: 'seedance-nz',
+    apiModelOptions: DEC06.video.vivix.map(value => ({ value, label: value, supportAudios: true, maxRefVideos: 4, maxRefAudios: 4 })),
+    ratios: DEC06.video.vivixRatios, defaultRatio: '16:9',
+    durations: Array.from({ length: 11 }, (_, i) => i + 5), defaultDuration: 5,
+    resolutions: DEC06.video.vivixResolutions, defaultResolution: '720p',
+    supportImages: true, supportVideos: true, maxRefImages: 8,
+  },
+  {
+    id: 'pixverse', label: 'PixVerse', kind: 'pixverse', provider: 'zhenzhen', builtinSource: 'seedance-nz',
+    apiModelOptions: [DEC06.video.pixverse[1], DEC06.video.pixverse[0], ...DEC06.video.pixverse.slice(2)].map(value => ({
+      value, label: value, supportImages: value.endsWith('-i2v'), ratios: value.endsWith('-i2v') ? [] : DEC06.video.pixverseRatios, maxRefImages: value.endsWith('-i2v') ? 1 : 0,
+    })),
+    ratios: DEC06.video.pixverseRatios, defaultRatio: '16:9',
+    durations: Array.from({ length: 15 }, (_, i) => i + 1), defaultDuration: 5,
+    resolutions: DEC06.video.pixverseResolutions, defaultResolution: '720p',
+    supportImages: true, maxRefImages: 1,
+  },
+  {
+    id: relayBen.relay.family, label: 'RelayVSR', kind: 'upscaler', provider: 'zhenzhen', builtinSource: 'seedance-nz',
+    apiModelOptions: [{ value: relayBen.relay.model, label: relayBen.relay.model }],
+    ratios: [], defaultRatio: '', supportImages: false, supportVideos: true, maxRefImages: 0,
+  },
+  {
     id: 'fashvsr-video-upscale',
     label: 'FlashVSR 视频超分',
     kind: 'upscaler',
@@ -1617,6 +1716,7 @@ export const VIDEO_MODELS: VideoModelDef[] = [
     description: 'FlashVSR · 单个 480P、3-15 秒视频超分',
     apiModelOptions: [
       { value: FASHVSR_VIDEO_UPSCALE_MODEL, label: FASHVSR_VIDEO_UPSCALE_MODEL },
+      { value: DEC06.video.flash, label: 'FlashVSR+ · 2K (' + DEC06.video.flash + ')' },
     ],
     ratios: [],
     defaultRatio: '',
@@ -1733,6 +1833,17 @@ export const VIDEO_MODELS: VideoModelDef[] = [
     supportImages: true,
     supportVideos: true,
     maxRefImages: 30,
+  },
+  {
+    id: 'magi-2', label: 'Magi', kind: 'magi', provider: 'zhenzhen', builtinSource: 'seedance-nz',
+    apiModelOptions: MAGI2.models.map(value => ({
+      value, label: value, supportAudios: true,
+      maxRefAudios: MAGI2.reference.audios, maxRefVideos: MAGI2.reference.videos,
+    })),
+    ratios: MAGI2.ratios, defaultRatio: 'api_default',
+    durations: Array.from({ length: MAGI2.duration.max - MAGI2.duration.min + 1 }, (_, index) => index + MAGI2.duration.min),
+    defaultDuration: MAGI2.duration.default, resolutions: [MAGI2.resolution], defaultResolution: MAGI2.resolution,
+    supportImages: true, maxRefImages: MAGI2.reference.images, supportVideos: true,
   },
   {id:'heygen-avatar-6',label:'HeyGen Avatar 6',kind:'heygen',provider:'zhenzhen',builtinSource:'seedance-nz',apiModelOptions:NOV21.heygen.models.map(value=>({value,label:value,supportAudios:true,maxRefAudios:1})),ratios:NOV21.heygen.ratios,defaultRatio:'16:9',durations:[],defaultDuration:5,resolutions:NOV21.heygen.resolutions,defaultResolution:'1080p',supportImages:false,maxRefImages:0,supportVideos:false},
   {id:H3_TURBO_CONTRACT.video.model,label:H3_TURBO_CONTRACT.video.tab,kind:'h3-lowprice',provider:'zhenzhen',builtinSource:'seedance-nz',

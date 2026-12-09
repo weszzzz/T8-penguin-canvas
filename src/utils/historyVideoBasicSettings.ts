@@ -5,6 +5,15 @@ const requiredStrings = ['mainId', 'model', 'videoBuiltinSource', 'ratio', 'reso
   'providerSource', 'providerId', 'providerModel'] as const;
 const requiredNumbers = ['duration', 'seed'] as const;
 export const VIDEO_HISTORY_EXTRA_FIELDS: Record<string, { label: string; type: 'boolean' | 'string' | 'number' | 'number-or-api-default' }> = {
+  relayVsrDetail: { label: 'RelayVSR detail', type: 'number' },
+  vivixMode: { label: 'Vivix mode', type: 'string' }, vivixPeMode: { label: 'Vivix prompt enhancement', type: 'string' },
+  vivixSeed: { label: 'Vivix seed', type: 'number' }, pixverseGenerateAudio: { label: 'PixVerse audio', type: 'boolean' },
+  happyWanOperation: { label: 'happyWanOperation', type: 'string' },
+  happyWanGenerateAudio: { label: 'happyWanGenerateAudio', type: 'boolean' },
+  magi2Mode: { label: 'magi2Mode', type: 'string' },
+  magi2GenerateAudio: { label: 'magi2GenerateAudio', type: 'boolean' },
+  magi2Seed: { label: 'magi2Seed', type: 'number' },
+  h3ComfyWuxia: { label: 'H3 武戏动作模式', type: 'boolean' },
   h3ComfySeed:{label:'H3 Seed',type:'number'},h3ComfyDurationMode:{label:'H3 duration mode',type:'string'},h3ComfyFrames:{label:'H3 frames',type:'number'},seedance25ReferenceTaskType:{label:'Seedance reference task type',type:'string'},
   seedance25Draft: { label: 'Seedance 2.5 草稿', type: 'boolean' }, seedance25DraftTaskId: { label: 'Seedance 2.5 草稿ID', type: 'string' }, seedance25OutputFormat: { label: 'Seedance 2.5 输出格式', type: 'string' },
   klingV4ElementName: { label: 'klingV4ElementName', type: 'string' },

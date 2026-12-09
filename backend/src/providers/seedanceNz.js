@@ -27,6 +27,8 @@ const NB_FLUX_VIDU = require('../shared/nb21FluxViduQ4Contract.json');
 const TOPAZ_VIDEO_CONTRACT = require('../shared/topazVideoContract.json');
 const NOV19_CONTRACT = require('../shared/nov19ModelsContract.json');
 const NOV21_CONTRACT = require('../shared/nov21ModelsContract.json');
+const MAGI2_CONTRACT = require('../shared/magi2Contract.json');
+const HAPPYWAN_CONTRACT = require('../shared/happyWanContract.json');
 let nov21Promise;
 const nov21Api = () => nov21Promise ||= import('../shared/nov21ModelsContract.mjs').then(m => m.createNov21ModelsContract(NOV21_CONTRACT));
 const NOV19_VOICES = require('../shared/qwenAudio31Voices.json');
@@ -43,10 +45,14 @@ const h3TurboApi = () => h3TurboPromise ||= import('../shared/h3TurboContract.mj
 const MOSS_IMAGE_CONTRACT = require('../shared/mossImageContract.json');
 const previewMuseFlux = require('./previewMuseFlux');
 const g26Krea3d = require('./g26Krea3d');
+const dec02 = require('./dec02Media');
+const dec06 = require('./dec06Media');
 const { buildMotionVideoPayload, normalizeMotionVideoResponse, motionError } = require('./motionVideoContract');
 const NB_DOUBAO = require('../shared/nbLowpriceDoubaoContract.json');
+const SEED_TTS_3 = require('../shared/seedTts3Contract.json');
 const { isDoubaoVoiceModel, buildDoubaoVoicePayload } = require('./doubaoVoiceContract');
 const NB_LOWPRICE_MODELS = new Set(NB_DOUBAO.banana.models);
+const BANANA3_BUDGET = require('../shared/banana3BudgetContract.json');
 const MAI_IMAGE_MODELS = new Set([...MAI_IMAGE_CONTRACT.models,...NOV19_CONTRACT.mai.models]);
 const ZHENZHEN_IMAGE_NB_21_MODEL = NB_FLUX_VIDU.banana21.model;
 const FLUX3_IMAGE_MODEL = NB_FLUX_VIDU.flux.model;
@@ -143,12 +149,14 @@ const ZHENZHEN_IMAGE_GK_V2_EDIT_MODEL = 'zhenzhen-image-gk-v2-edit';
 const ZHENZHEN_IMAGE_GK_V2_SEGMENT_MODEL = 'zhenzhen-image-gk-v2-segment';
 const ZHENZHEN_IMAGE_GK_V2_REGION_EDIT_MODEL = 'zhenzhen-image-gk-v2-region-edit';
 const ZHENZHEN_IMAGE_GK_V15_MODEL = 'zhenzhen-image-gk-v15';
+const GK_V15_EDIT = require('../shared/grok15ImageEditContract.json');
 const ZHENZHEN_IMAGE_GK_V15_EDIT_MODEL = 'zhenzhen-image-gk-v15-edit';
 const ZHENZHEN_IMAGE_NB_2_LITE_MODEL = 'zhenzhen-image-nb-2-lite';
 const ZHENZHEN_IMAGE_NB_2_MODEL = 'zhenzhen-image-nb-2';
 const ZHENZHEN_IMAGE_NB_PRO_MODEL = 'zhenzhen-image-nb-pro';
 const ZHENZHEN_IMAGE_NB_MODELS = new Set([
   ...NB_LOWPRICE_MODELS,
+  BANANA3_BUDGET.lowprice, BANANA3_BUDGET.layers,
   ZHENZHEN_IMAGE_NB_21_MODEL,
   ZHENZHEN_IMAGE_NB_2_LITE_MODEL,
   ZHENZHEN_IMAGE_NB_2_MODEL,
@@ -158,6 +166,7 @@ const ZHENZHEN_APIMART_IMAGE_MODELS = new Set([
   ...g26Krea3d.imageModels,
   ...previewMuseFlux.imageModels,
   MOSS_IMAGE_CONTRACT.model,
+  MOSS_IMAGE_CONTRACT.jc.model,
   NOV19_CONTRACT.kling.model,
   NOV21_CONTRACT.longImage.model,
   ...MAI_IMAGE_MODELS,
@@ -260,7 +269,7 @@ const ZHENZHEN_APIMART_VEO_RATIOS = new Set(['16:9', '9:16']);
 const ZHENZHEN_APIMART_VEO_RESOLUTIONS = new Set(['720p', '1080p', '4k']);
 const HUNYUAN3D_TEXT_MODEL = 'hunyuan3d-v3.1-text-to-3d';
 const HUNYUAN3D_IMAGE_MODEL = 'hunyuan3d-v3.1-image-to-3d';
-const HUNYUAN3D_MODELS = new Set([HUNYUAN3D_TEXT_MODEL, HUNYUAN3D_IMAGE_MODEL]);
+const HUNYUAN3D_MODELS = new Set([HUNYUAN3D_TEXT_MODEL, HUNYUAN3D_IMAGE_MODEL, ...dec02.model3d]);
 const HUNYUAN3D_GENERATE_TYPES = new Set(['Normal', 'Geometry', 'Sketch']);
 const WHISPER_MODEL = 'whisper-1';
 const WHISPER_RESPONSE_FORMATS = new Set(['json', 'verbose_json', 'srt', 'text', 'vtt']);
@@ -270,6 +279,7 @@ const WHISPER_MAX_SEGMENT_TEXT_LENGTH = 4000;
 const WHISPER_MAX_SEGMENT_TEXT_TOTAL = 1_000_000;
 const ZHENZHEN_IMAGE_G2_RATIOS = new Set(RATIOS);
 const IMAGE_MODELS = new Set([
+  ...dec06.imageModels,
   H3_TURBO_CONTRACT.minimax.model, H3_TURBO_CONTRACT.qwen.model,
   ...Object.values(IMAGE_MODEL_PAIRS).flat(),
   ...ZHENZHEN_IMAGE_G2_MODELS,
@@ -630,6 +640,8 @@ const SEEDANCE_NZ_AUDIO_MODELS = new Set([
   SEED_AUDIO_MODEL,
   NB_DOUBAO.audio.cloneModel,
   NB_DOUBAO.audio.iclModel,
+  SEED_TTS_3.model,
+  ...dec02.audioModels,
   ...QWEN3_TTS_MODELS,
   ...NOV19_AUDIO_MODELS,
   ...NOV21_CONTRACT.gemini.models,
@@ -645,7 +657,8 @@ const SUNO_V5_VERSIONS = Object.freeze(['v5', 'v5.5']);
 const SUNO_MAX_REFERENCE_AUDIOS = 4;
 const SUNO_MAX_MODEL_REFERENCE_AUDIOS = 24;
 const MIDJOURNEY_SPEEDS = new Set(['relax', 'fast', 'turbo']);
-const MIDJOURNEY_VERSIONS = new Set(['5', '5.1', '5.2', '6', '6.1', '7', '8.1', '8.2']);
+const MIDJOURNEY_VERSION_CONTRACT = require('../shared/midjourneyNzVersionContract.json');
+const MIDJOURNEY_VERSIONS = new Set([...MIDJOURNEY_VERSION_CONTRACT.mainVersions, ...MIDJOURNEY_VERSION_CONTRACT.nijiVersions]);
 const MIDJOURNEY_DIMENSIONS = new Set(['SQUARE', 'PORTRAIT', 'LANDSCAPE']);
 const MIDJOURNEY_QUALITIES = new Set(['0.25', '0.5', '1', '2']);
 const MIDJOURNEY_DIRECTIONS = new Set(['left', 'right', 'up', 'down']);
@@ -1981,19 +1994,61 @@ function midjourneyMetadata(value) {
   return parsed;
 }
 
-function validateMidjourneyStructuredCompatibility(payload) {
-  const version = midjourneyText(payload.version);
+function resolveMidjourneyVersion(payload) {
+  const flags = `${payload.prompt || ''} ${payload.extra || ''}`;
+  const flagsWithValue = [...flags.matchAll(/(?:^|\s)--(niji|v|version)\s+(\d+(?:\.\d+)?)(?=\s|$)/gi)];
+  const selector = flagsWithValue.at(-1);
+  const version = payload.version || '';
   const niji = payload.niji === true;
-  if (niji && version && !new Set(['5', '6', '7']).has(version)) {
-    throw new Error('启用 niji 时，Midjourney version 只能为 5、6 或 7');
+  const numericNiji = ['5', '6', '7', '8'];
+  if (version) {
+    if (version.startsWith('niji ')) return version;
+    if (niji && !numericNiji.includes(version)) throw new Error('启用 niji 时，Midjourney version 只能为 5、6、7 或 8');
+    return niji ? `niji ${version}` : version;
+  }
+  if (selector) {
+    if (selector[1].toLowerCase() !== 'niji') return selector[2];
+    const explicit = `niji ${selector[2]}`;
+    if (niji && MIDJOURNEY_VERSION_CONTRACT.nijiVersions.includes(explicit)) payload.version = explicit;
+    return explicit;
+  }
+  if (niji || /(?:^|\s)--niji(?=\s|$)/i.test(flags)) {
+    return payload.version = MIDJOURNEY_VERSION_CONTRACT.nijiDefault;
+  }
+  return '';
+}
+
+function validateMidjourneyStructuredCompatibility(payload, request, operation) {
+  const effective = resolveMidjourneyVersion(payload);
+  const niji = effective.startsWith('niji ');
+  const version = niji ? effective.slice(5) : effective;
+  const niji8 = effective === MIDJOURNEY_VERSION_CONTRACT.nijiDefault;
+  const flags = `${payload.prompt || ''} ${payload.extra || ''}`;
+  const hasFlag = (key) => new RegExp(`(?:^|\\s)--${key}(?=\\s|$)`, 'i').test(flags);
+  if (niji8) {
+    for (const field of MIDJOURNEY_VERSION_CONTRACT.niji8Unsupported) {
+      if (payload[field] !== undefined || hasFlag(field === 'quality' ? '(?:q|quality)' : field)) {
+        throw new Error(`Midjourney ${field} is not supported on Niji 8`);
+      }
+    }
+    const inlineWeights = [...flags.matchAll(/(?:^|\s)--iw\s+([^\s]+)/gi)].map(match => Number(match[1]));
+    const bodyWeight = request.iw;
+    const weights = bodyWeight == null || bodyWeight === '' || Number(bodyWeight) === -1 ? inlineWeights : [Number(bodyWeight)];
+    if (weights.some(weight => !Number.isFinite(weight) || weight < 0 || weight > MIDJOURNEY_VERSION_CONTRACT.niji8ImageWeightMax)) {
+      throw new Error('Midjourney Niji 8 iw must be between 0 and 2');
+    }
+    const hd = payload.hd || hasFlag('hd');
+    const draft = payload.draft || hasFlag('draft');
+    if (hd && draft) throw new Error('Midjourney hd and draft cannot be used together');
+    if (operation === 'midjourney-edits' && draft) throw new Error('Midjourney draft is not supported for Niji 8 Edits');
   }
   if (payload.raw && version === '5') {
     throw new Error('Midjourney raw 需要 version 5.1 或更高');
   }
-  if (payload.draft && version && !new Set(['7', '8.1', '8.2']).has(version)) {
+  if (payload.draft && version && !niji8 && (niji || !new Set(['7', '8.1', '8.2']).has(version))) {
     throw new Error('Midjourney draft 只支持 version 7、8.1 或 8.2');
   }
-  if (payload.hd && version && !new Set(['8.1', '8.2']).has(version)) {
+  if (payload.hd && version && !niji8 && (niji || !new Set(['8.1', '8.2']).has(version))) {
     throw new Error('Midjourney hd 只支持 version 8.1 或 8.2');
   }
   if (payload.stop !== undefined && version) {
@@ -2004,6 +2059,7 @@ function validateMidjourneyStructuredCompatibility(payload) {
       throw new Error(`Midjourney ${niji ? 'Niji' : '主模型'} version ${version} 不支持 stop`);
     }
   }
+  return niji8;
 }
 
 async function buildMidjourneyPayload(request, apiKey, options = {}) {
@@ -2032,13 +2088,6 @@ async function buildMidjourneyPayload(request, apiKey, options = {}) {
   if (operation === 'midjourney-video' && imageSources.length > 1) {
     throw new Error('midjourney-video 直接图片模式必须且只能提供 1 张首帧');
   }
-  if (allowed.has('image_urls') && imageSources.length) {
-    payload.image_urls = [];
-    for (const source of imageSources) {
-      payload.image_urls.push(await uploadMedia(source, 'image', apiKey, options));
-    }
-  }
-
   const taskId = midjourneyText(request.task_id || request.taskId);
   if (allowed.has('task_id') && taskId) payload.task_id = taskId;
   const customId = midjourneyText(request.custom_id || request.customId);
@@ -2114,9 +2163,9 @@ async function buildMidjourneyPayload(request, apiKey, options = {}) {
     if (!MIDJOURNEY_QUALITIES.has(quality)) throw new Error('Midjourney quality 只支持 0.25、0.5、1 或 2');
     payload.quality = quality;
   }
-  const version = midjourneyText(request.version);
+  const version = midjourneyText(request.version).toLowerCase();
   if (allowed.has('version') && version && version !== 'unset') {
-    if (!MIDJOURNEY_VERSIONS.has(version)) throw new Error('Midjourney version 不受支持');
+    if (!MIDJOURNEY_VERSIONS.has(version) && !(version === '8' && request.niji === true)) throw new Error('Midjourney version 不受支持');
     payload.version = version;
   }
 
@@ -2124,9 +2173,9 @@ async function buildMidjourneyPayload(request, apiKey, options = {}) {
     const value = midjourneyText(request[field]);
     if (allowed.has(field) && value) payload[field] = value;
   }
-  for (const field of ['cref', 'sref', 'dref']) {
+  for (const field of ['cref', 'dref']) {
     const value = midjourneyText(request[field]);
-    if (allowed.has(field) && value) payload[field] = await uploadMedia(value, 'image', apiKey, options);
+    if (allowed.has(field) && value) payload[field] = value;
   }
 
   const sentinelIntegers = {
@@ -2159,7 +2208,23 @@ async function buildMidjourneyPayload(request, apiKey, options = {}) {
   for (const field of ['tile', 'niji', 'raw', 'draft', 'hd']) {
     if (allowed.has(field) && request[field] === true) payload[field] = true;
   }
-  validateMidjourneyStructuredCompatibility(payload);
+  const niji8 = allowed.has('version') && validateMidjourneyStructuredCompatibility(payload, request, operation);
+  if (allowed.has('image_urls') && imageSources.length) {
+    payload.image_urls = [];
+    for (const source of imageSources) payload.image_urls.push(await uploadMedia(source, 'image', apiKey, options));
+  }
+  for (const field of ['cref', 'dref']) {
+    if (payload[field]) payload[field] = await uploadMedia(payload[field], 'image', apiKey, options);
+  }
+  if (allowed.has('sref')) {
+    const value = midjourneyText(request.sref);
+    const refs = niji8 ? (Array.isArray(request.sref) ? request.sref : value.split(/\s+/)) : [value];
+    const styles = [];
+    for (const ref of refs.map(midjourneyText).filter(Boolean)) {
+      styles.push(niji8 && /^(?:\d+|random)$/i.test(ref) ? ref : await uploadMedia(ref, 'image', apiKey, options));
+    }
+    if (styles.length) payload.sref = niji8 && (styles.length > 1 || Array.isArray(request.sref)) ? styles : styles[0];
+  }
 
   if (allowed.has('metadata')) {
     const metadata = midjourneyMetadata(request.metadata ?? request.metadata_json);
@@ -2523,6 +2588,10 @@ async function probeSeedance25ReferenceDuration(buffer, file, kind, options = {}
         }
         try {
           const probe = JSON.parse(stdout);
+          if (options.requiredReferenceStream && !probe.streams?.some(stream => stream.codec_type === kind)) {
+            finish(Object.assign(new Error(`Reference file has no ${kind} track`), { status: 400 }));
+            return;
+          }
           if (options.requireAudioTrack && !probe.streams?.some(stream => stream.codec_type === 'audio')) {
             finish(Object.assign(new Error('CharSwap 源视频必须包含音轨；当前视频没有音轨，请提供带音轨的 MP4。'),{status:400,code:'h3_source_audio_required'}));
             return;
@@ -2906,6 +2975,21 @@ async function buildApimartImagePayload(request, apiKey, options = {}) {
     };
   }
   const prompt = normalizeApimartPrompt(request.prompt, model);
+  if (model === MOSS_IMAGE_CONTRACT.jc.model) {
+    const jc = MOSS_IMAGE_CONTRACT.jc;
+    if ([request.images, request.refImages].some(value => value != null && (!Array.isArray(value) || value.length > jc.maxImages))) {
+      throw Object.assign(new Error('Moss Image JC does not accept reference images'), { status: 400 });
+    }
+    const ratio = request.ratio ?? request.metadata?.ratio ?? jc.defaultRatio;
+    const resolution = request.resolution ?? request.metadata?.resolution ?? jc.defaultResolution;
+    if (!MOSS_IMAGE_CONTRACT.ratios.includes(ratio)) {
+      throw Object.assign(new Error('Moss Image JC does not support this ratio'), { status: 400 });
+    }
+    if (!jc.resolutions.includes(resolution)) {
+      throw Object.assign(new Error('Moss Image JC resolution must be 1k, 2k or 4k'), { status: 400 });
+    }
+    return { payload: { model, prompt, metadata: { ratio, resolution } }, model, taskType: 't2i' };
+  }
   if (model === MOSS_IMAGE_CONTRACT.model) {
     const sources = request.images ?? request.refImages ?? [];
     if (!Array.isArray(sources) || sources.some(source => typeof source !== 'string' || !source.trim())) {
@@ -3161,8 +3245,10 @@ async function buildApimartImagePayload(request, apiKey, options = {}) {
   }
   payload.size = size;
   if (model === ZHENZHEN_IMAGE_GK_V15_EDIT_MODEL) {
-    if (refs.length === 0) throw new Error(`${model} 必须提供 1 张参考图`);
-    payload.images = await uploadApimartImages(refs.slice(0, 1), apiKey, options);
+    if (refs.length < 1 || refs.length > GK_V15_EDIT.maxReferenceImages) {
+      throw Object.assign(new Error(`${model} 必须按顺序提供 1–${GK_V15_EDIT.maxReferenceImages} 张参考图`), { status: 400 });
+    }
+    payload.images = await uploadApimartImages(refs, apiKey, options);
     return { payload, model, taskType: 'i2i' };
   }
   if (refs.length) {
@@ -3428,6 +3514,55 @@ async function buildSeedream55Payload(request, apiKey, options = {}) {
   return { payload, model: request.model, taskType: request.model.endsWith('layer-decomposition') ? 'layer-decomposition' : prepared.length ? 'i2i' : 't2i' };
 }
 async function buildImagePayload(request, apiKey, options = {}) {
+  const nb3 = await import('../shared/banana3BudgetContract.mjs');
+  if (nb3.isBanana3Budget(request.model)) {
+    const { payload, images } = nb3.buildBanana3Budget(request);
+    const prepared = [];
+    const allowedMimes = ['image/png', 'image/jpeg', 'image/webp'];
+    for (const source of images) {
+      const file = await mediaBuffer(source, 'image', nb3.banana3Budget.maxReferenceBytes, options);
+      const info = await sharp(file.buffer, { failOn: 'error' }).metadata();
+      const mime = info.format === 'jpeg' ? 'image/jpeg' : 'image/' + info.format;
+      if (!allowedMimes.includes(mime)) throw boundaryError('参考图仅支持 PNG、JPEG、WebP', 'NB3_IMAGE_FORMAT', 400);
+      prepared.push({ buffer: file.buffer, mime });
+    }
+    if (prepared.length) {
+      payload.images = [];
+      for (const { buffer, mime } of prepared) {
+        const url = await uploadMedia(`data:${mime};base64,${buffer.toString('base64')}`, 'image', apiKey,
+          { ...options, maxBytes: nb3.banana3Budget.maxReferenceBytes, allowedMimes, cacheVariant: 'banana3-budget' });
+        if (!/^https:\/\//i.test(url)) throw boundaryError('参考图上传未返回 HTTPS 地址', 'NB3_IMAGE_URL', 502);
+        payload.images.push(url);
+      }
+    }
+    return { payload, model: request.model, taskType: images.length ? 'i2i' : 't2i' };
+  }
+  if (dec06.imageModels.includes(request.model)) {
+    const { images, ...built } = dec06.buildImage(request);
+    const prepared = [];
+    for (const source of images) {
+      const file = await mediaBuffer(source, 'image', 50 * 1024 * 1024, options);
+      const isBen = built.model === dec06.ben.model;
+      const decodeOptions = { limitInputPixels: isBen ? dec06.ben.pixelLimit : 50_000_000, failOn: 'error' };
+      const info = await sharp(file.buffer, { failOn: 'error' }).metadata();
+      const { rmbg, kandinsky } = dec06.contract.image;
+      if (isBen || built.model === rmbg || built.model === kandinsky) {
+        if (!['png', 'jpeg', 'webp'].includes(info.format)) throw boundaryError('Expected a PNG, JPEG or WebP source image', 'DEC06_IMAGE_FORMAT', 400);
+        if (isBen && (Math.min(info.width, info.height) < dec06.ben.minEdge || info.width * info.height > dec06.ben.pixelLimit)) throw boundaryError('BEN3 requires both sides ≥256 pixels with at most 64 megapixels', 'BEN3_IMAGE_SIZE', 400);
+        if (built.model === rmbg && (Math.min(info.width, info.height) < 256 || info.width * info.height > 50_000_000)) throw boundaryError('RMBG 3.0 requires both sides ≥256 pixels with at most 50 megapixels', 'RMBG_IMAGE_SIZE', 400);
+        if (built.model === kandinsky && Math.max(info.width, info.height) >= (built.payload.metadata.resolution === '4k' ? 4096 : 2048)) throw boundaryError('Select an output size larger than the input', 'KANDINSKY_IMAGE_SIZE', 400);
+        await sharp(file.buffer, decodeOptions).stats();
+        prepared.push({ buffer: file.buffer, mime: `image/${info.format}` });
+      } else {
+        prepared.push({ buffer: await sharp(file.buffer, { limitInputPixels: 50_000_000, failOn: 'error' }).png().toBuffer(), mime: 'image/png' });
+      }
+    }
+    if (prepared.length) {
+      built.payload.images = [];
+      for (const item of prepared) built.payload.images.push(await uploadMedia(`data:${item.mime};base64,${item.buffer.toString('base64')}`, 'image', apiKey, options));
+    }
+    return built;
+  }
   if ((await h3TurboApi()).imageModels.includes(request.model)) return buildH3TurboPayload(request, apiKey, options);
   if ((await seedream55DraftApi()).isImage(request.model)) {
     if (request.modelFamily && seedreamNzContract.families[request.modelFamily] && !seedreamNzContract.families[request.modelFamily].models.includes(request.model)) throw Object.assign(new Error('Seedream model and family do not match'), { status: 400 });
@@ -4567,6 +4702,7 @@ async function probeFashVsrInput(buffer, file, options = {}) {
       width: Number(injected?.width),
       height: Number(injected?.height),
       duration: Number(injected?.duration),
+      ...(options.readFrameRate ? { fps: Number(injected?.fps) } : {}),
     };
   }
   const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 't8-fashvsr-probe-'));
@@ -4581,7 +4717,7 @@ async function probeFashVsrInput(buffer, file, options = {}) {
       const child = spawn(ffprobe, [
         '-v', 'error',
         '-select_streams', 'v:0',
-        '-show_entries', 'stream=width,height:format=duration',
+        '-show_entries', options.readFrameRate ? 'stream=width,height,avg_frame_rate,r_frame_rate:format=duration' : 'stream=width,height:format=duration',
         '-of', 'json',
         inputPath,
       ], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
@@ -4618,6 +4754,13 @@ async function probeFashVsrInput(buffer, file, options = {}) {
             height: Number(stream?.height),
             duration: Number(parsed?.format?.duration),
           };
+          if (options.readFrameRate) {
+            const toFps = value => {
+              const [numerator, denominator] = String(value || '').split('/').map(Number);
+              return denominator > 0 && numerator > 0 ? numerator / denominator : 0;
+            };
+            result.fps = Math.max(toFps(stream?.avg_frame_rate), toFps(stream?.r_frame_rate));
+          }
           if (!Number.isFinite(result.width) || !Number.isFinite(result.height) || !Number.isFinite(result.duration)) {
             throw new Error('invalid probe');
           }
@@ -5780,6 +5923,73 @@ async function buildAudioPayload(request, apiKey, options = {}) {
   const model = String(request.model || SEED_AUDIO_MODEL).trim().toLowerCase();
   if (!SEEDANCE_NZ_AUDIO_MODELS.has(model)) throw new Error(`未知 seedance.nz 音频模型：${model}`);
 
+  if (dec02.audioModels.includes(model)) {
+    const built = dec02.buildAudio({ ...request, model }), { payload } = built;
+    const spec = dec02.contract.audio;
+    const video = built.videos[0];
+    const videoOptions = { ...options, maxBytes: 200 * 1024 * 1024,
+      allowedMimes: ['video/mp4', 'video/quicktime'], cacheVariant: 'seed-audio-15-video',
+      validateBuffer: async (buffer, file) => {
+        if (buffer.toString('ascii', 4, 8) !== 'ftyp') throw boundaryError('Seed Audio 1.5 requires MP4/MOV', 'SEED_AUDIO15_VIDEO', 400);
+        if (spec.voiceOver.includes(model)) {
+          const { width, height, duration } = await probeFashVsrInput(buffer, file, options);
+          if (duration < 4 || duration > 360 || Math.min(width, height) < 480 || Math.min(width, height) > 1080) {
+            throw boundaryError('Seed Audio 1.5 voice-over requires 4–360 s and 480p–1080p', 'SEED_AUDIO15_VIDEO_RANGE', 400);
+          }
+        }
+      } };
+    if (built.audios.length) {
+      const split = model === spec.split;
+      const audioOptions = split ? { ...options, maxBytes: 90 * 1024 * 1024,
+        allowedMimes: SEEDANCE25_AUDIO_MIMES, cacheVariant: 'seed-audio-15-separation',
+        validateBuffer: async (buffer, file) => {
+          const duration = await probeSeedance25ReferenceDuration(buffer, file, 'audio', options);
+          if (duration < 2 || duration > 360) throw boundaryError('Seed Audio 1.5 separation requires audio of 2–360 s', 'SEED_AUDIO15_AUDIO_RANGE', 400);
+        } } : options;
+      payload.metadata.audio_urls = [];
+      for (const source of built.audios) payload.metadata.audio_urls.push(await uploadMedia(source, 'audio', apiKey, audioOptions));
+    }
+    if (video) payload.metadata.video_url = await uploadMedia(video, 'video', apiKey, videoOptions);
+    if (built.images.length) payload.images = [await uploadMedia(built.images[0], 'image', apiKey, {
+      ...options, allowedMimes: ['image/jpeg', 'image/png', 'image/webp'],
+    })];
+    return { payload, model, endpoint: built.endpoint };
+  }
+
+  if (model === SEED_TTS_3.model) {
+    const invalid = (message) => Object.assign(new Error(message), { status: 400 });
+    const readText = (value, name) => {
+      if (value === undefined) return '';
+      if (typeof value !== 'string') throw invalid(`Seed-TTS 3.0: ${name} must be text`);
+      return value.trim();
+    };
+    const prompt = readText(request.prompt, 'prompt');
+    const instructions = readText(request.instructions, 'instructions');
+    const voice = readText(request.voice, 'voice');
+    if (!prompt || [...prompt].length > SEED_TTS_3.promptMaxChars) {
+      throw invalid(`Seed-TTS 3.0: prompt must contain 1–${SEED_TTS_3.promptMaxChars} characters`);
+    }
+    if ([...instructions].length > SEED_TTS_3.instructionsMaxChars) {
+      throw invalid(`Seed-TTS 3.0: instructions must contain at most ${SEED_TTS_3.instructionsMaxChars} characters`);
+    }
+    if ([request.audioUrl, request.audioUrls, request.images, request.videoUrls].some(value => Array.isArray(value) ? value.length > 0 : Boolean(value))) {
+      throw invalid('Seed-TTS 3.0 does not accept reference media');
+    }
+    if (request.outputFormat !== undefined && request.outputFormat !== SEED_TTS_3.format) {
+      throw invalid('Seed-TTS 3.0 only supports WAV output');
+    }
+    const { speed } = request;
+    if (speed !== undefined && (typeof speed !== 'number' || !Number.isFinite(speed) || speed < SEED_TTS_3.speed.min || speed > SEED_TTS_3.speed.max)) {
+      throw invalid(`Seed-TTS 3.0: speed must be ${SEED_TTS_3.speed.min}–${SEED_TTS_3.speed.max}`);
+    }
+    return { model, payload: { model, prompt, metadata: {
+      format: SEED_TTS_3.format,
+      ...(voice ? { voice } : {}),
+      ...(instructions ? { instructions } : {}),
+      ...(speed !== undefined ? { speed } : {}),
+    } } };
+  }
+
   if (isDoubaoVoiceModel(model)) {
     const built = buildDoubaoVoicePayload({ ...request, model });
     if (built.clone) {
@@ -5961,7 +6171,7 @@ async function submitAudioTask(request, apiKey, options = {}) {
   const fetchImpl = getFetchImpl(options);
   const baseUrl = cleanBaseUrl(options.baseUrl);
   const built = await buildAudioPayload(request, apiKey, options);
-  const response = await fetchProviderResponse(fetchImpl, `${baseUrl}/v1/audio/generations`, {
+  const response = await fetchProviderResponse(fetchImpl, `${baseUrl}/v1/${built.endpoint || 'audio'}/generations`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -5971,12 +6181,12 @@ async function submitAudioTask(request, apiKey, options = {}) {
   }, options, 'seedance.nz Seed Audio 任务提交');
   const data = await responseJson(response, 'seedance.nz Seed Audio 任务提交');
   if (!response.ok) throw createUpstreamError(data, response);
-  const taskId = requiredTaskId(data?.task_id || data?.id || data?.data?.task_id, 'seedance.nz Seed Audio 任务提交', response);
+  const taskId = requiredTaskId(data?.task_id || data?.id || data?.data?.task_id || data?.data?.id, 'seedance.nz Seed Audio 任务提交', response);
   return { taskId, model: built.model,
-    ...((built.model === NB_DOUBAO.audio.iclModel || NOV19_AUDIO_MODELS.has(built.model)) ? {
+    ...((built.model === NB_DOUBAO.audio.iclModel || NOV19_AUDIO_MODELS.has(built.model) || dec02.audioModels.includes(built.model)) ? {
       channels: built.payload.metadata.channels || '1',
       outputFormat: built.payload.metadata.format,
-      sampleRate: built.payload.metadata.sample_rate,
+      sampleRate: dec02.audioModels.includes(built.model) ? String(built.payload.metadata.sample_rate ?? 44100) : built.payload.metadata.sample_rate,
     } : {}), ...safeProviderTrace(response, data, { pollCount: 0 }) };
 }
 
@@ -5984,7 +6194,8 @@ async function queryAudioTask(taskId, apiKey, options = {}) {
   if (!String(apiKey || '').trim()) throw new Error('缺少贞贞的平价AI小屋 API Key');
   const fetchImpl = getFetchImpl(options);
   const baseUrl = cleanBaseUrl(options.baseUrl);
-  const response = await fetchProviderResponse(fetchImpl, `${baseUrl}/v1/audio/generations/${encodeURIComponent(taskId)}`, {
+  const isDub = options.model === dec02.contract.audio.dub;
+  const response = await fetchProviderResponse(fetchImpl, `${baseUrl}/v1/${isDub ? 'video' : 'audio'}/generations/${encodeURIComponent(taskId)}`, {
     headers: { Authorization: `Bearer ${apiKey}` },
   }, options, 'seedance.nz Seed Audio 任务查询');
   const data = await responseJson(response, 'seedance.nz Seed Audio 任务查询');
@@ -5992,7 +6203,10 @@ async function queryAudioTask(taskId, apiKey, options = {}) {
   const record = data?.data && typeof data.data === 'object' ? data.data : data;
   const status = normalizeImageTaskStatus(record?.status || data?.status);
   const nested = record?.data && typeof record.data === 'object' ? record.data : {};
-  const content = nested?.content && typeof nested.content === 'object' ? nested.content : {};
+  const content = nested?.content && typeof nested.content === 'object' ? nested.content : record.content || {};
+  const isSplit = options.model === dec02.contract.audio.split;
+  const stems = status === 'succeeded' && isSplit && Array.isArray(content.stems)
+    ? content.stems.filter(stem => typeof stem?.audio_url === 'string' && stem.audio_url.trim()) : [];
   const audioUrls = [];
   if (status === 'succeeded' && Array.isArray(content?.audio_urls)) {
     for (const value of content.audio_urls) {
@@ -6000,7 +6214,8 @@ async function queryAudioTask(taskId, apiKey, options = {}) {
       if (url) audioUrls.push(url);
     }
   }
-  if (status === 'succeeded' && audioUrls.length === 0) {
+  for (const stem of stems) if (!audioUrls.includes(stem.audio_url.trim())) audioUrls.push(stem.audio_url.trim());
+  if (status === 'succeeded' && audioUrls.length === 0 && !isDub) {
     const primary = String(
       record?.result_url
       || record?.resultUrl
@@ -6044,6 +6259,15 @@ async function queryAudioTask(taskId, apiKey, options = {}) {
     progress: safeProgress(record?.progress ?? data?.progress),
     audioUrl: audioUrls[0] || null,
     audioUrls,
+    ...(isDub ? { videoUrl: status === 'succeeded' ? String(record.result_url || record.resultUrl || content.video_url || '').trim() : '' } : {}),
+    ...(isSplit ? { audioTitles: audioUrls.map(url => {
+      const stem = stems.find(entry => entry.audio_url.trim() === url);
+      return String(stem?.label || stem?.role || '').slice(0, 100);
+    }) } : {}),
+    ...(dec02.audioModels.includes(options.model) && options.outputFormat === 'pcm' ? {
+      pcmSampleRate: dec02.contract.audio.sampleRates.includes(Number(options.sampleRate)) ? Number(options.sampleRate) : 44100,
+      pcmChannels: 1,
+    } : {}),
     resultText,
     ...(NOV19_AUDIO_MODELS.has(audioModel) && options.outputFormat === 'pcm' ? {
       pcmSampleRate: (await nov19Api()).audioProfile(audioModel).rates.includes(String(options.sampleRate)) ? Number(options.sampleRate) : audioModel.endsWith('-next') ? 48000 : 22050,
@@ -6077,7 +6301,7 @@ function whisperExtension(file = {}) {
   return mimeExtensions[mime] || '';
 }
 
-function normalizeWhisperSegments(payload) {
+function normalizeWhisperSegments(payload, includeSpeaker = false) {
   if (!payload || typeof payload !== 'object') return [];
   const candidates = [
     payload.segments,
@@ -6104,6 +6328,7 @@ function normalizeWhisperSegments(payload) {
       start: Math.round(start * 1000) / 1000,
       end: Math.round(end * 1000) / 1000,
       text: boundedText,
+      ...(includeSpeaker && raw.speaker != null ? { speaker: String(raw.speaker).slice(0, 80) } : {}),
     });
     totalTextLength += boundedText.length;
   }
@@ -6115,11 +6340,13 @@ async function transcribeAudio(request, apiKey, options = {}) {
   const source = String(request.audioUrl || request.audio || request.source || '').trim();
   if (!source) throw new Error('Whisper 必须连接或上传 1 个音频/视频素材');
   const model = String(request.model || WHISPER_MODEL).trim().toLowerCase();
-  if (model !== WHISPER_MODEL) throw new Error(`Whisper 仅支持模型 ${WHISPER_MODEL}`);
+  const mai = model === dec06.contract.transcribe;
+  if (model !== WHISPER_MODEL && !mai) throw new Error(`Unknown transcription model: ${model}`);
   const responseFormat = String(request.response_format || request.responseFormat || 'json').trim().toLowerCase();
   if (!WHISPER_RESPONSE_FORMATS.has(responseFormat)) {
     throw new Error('Whisper response_format 只支持 json、verbose_json、srt、text 或 vtt');
   }
+  const maiSettings = mai ? dec06.transcriptionOptions(request, responseFormat) : null;
 
   const file = await mediaBuffer(source, 'audio', 50 * 1024 * 1024, options);
   const extension = whisperExtension(file);
@@ -6132,8 +6359,13 @@ async function transcribeAudio(request, apiKey, options = {}) {
   const baseUrl = cleanBaseUrl(options.baseUrl);
   const form = new FormData();
   form.append('file', new Blob([file.buffer], { type: file.mime || defaultMime('audio') }), fileName);
-  form.append('model', WHISPER_MODEL);
+  form.append('model', model);
   form.append('response_format', responseFormat);
+  if (maiSettings) {
+    if (maiSettings.language) form.append('language', maiSettings.language);
+    for (const value of maiSettings.timestamps) form.append('timestamp_granularities[]', value);
+    if (maiSettings.diarize) form.append('diarize', 'true');
+  }
   const response = await fetchProviderResponse(fetchImpl, `${baseUrl}/v1/audio/transcriptions`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}` },
@@ -6149,14 +6381,32 @@ async function transcribeAudio(request, apiKey, options = {}) {
   if (!response.ok) throw createUpstreamError(data, response);
   const text = typeof data === 'string'
     ? data
-    : String(data?.text || data?.data?.text || data?.result?.text || '').trim();
+    : String(data?.text || data?.data?.text || data?.result?.text || (mai && data?.data?.result?.text) || '').trim();
   if (!text) throw new Error('Whisper 转写完成但未返回文本');
-  const segments = responseFormat === 'verbose_json' ? normalizeWhisperSegments(data) : [];
+  const segments = responseFormat === 'verbose_json' ? normalizeWhisperSegments(data, mai) : [];
+  const raw = data?.data?.result || data?.result || data?.data || data;
+  const wordItems = Array.isArray(raw?.words) ? raw.words : [];
+  if (!wordItems.length && mai && Array.isArray(raw?.segments)) {
+    for (const segment of raw.segments.slice(0, WHISPER_MAX_SEGMENTS)) {
+      for (const word of (Array.isArray(segment?.words) ? segment.words : [])) {
+        if (wordItems.length >= 10000) break;
+        if (word && typeof word === 'object') wordItems.push({ ...word, speaker: word.speaker ?? segment.speaker });
+      }
+      if (wordItems.length >= 10000) break;
+    }
+  }
+  const words = mai && responseFormat === 'verbose_json' ? wordItems.slice(0, 10000).flatMap(item => {
+    const start = Number(item?.start), end = Number(item?.end), word = String(item?.word ?? item?.text ?? '').trim().slice(0, 240);
+    return word && Number.isFinite(start) && Number.isFinite(end) && start >= 0 && end >= start
+      ? [{ start, end, word, ...(item.speaker != null ? { speaker: String(item.speaker).slice(0, 80) } : {}) }] : [];
+  }) : [];
   return {
     text,
-    model: WHISPER_MODEL,
+    model,
     responseFormat,
     segments,
+    ...(mai && responseFormat === 'verbose_json' ? { words, language: typeof raw?.language === 'string' ? raw.language.slice(0, 80) : undefined,
+      duration: Number.isFinite(raw?.duration) ? raw.duration : undefined } : {}),
     ...safeProviderTrace(response, typeof data === 'object' ? data : {}),
   };
 }
@@ -6228,7 +6478,8 @@ async function buildH3TurboPayload(request, apiKey, options = {}) {
   for (const source of request.videos || []) {
     const file = await mediaBuffer(source, 'video', spec.videoBytes, options);
     if (file.buffer.subarray(4,8).toString() !== 'ftyp') throw Object.assign(new Error('H3 video requires MP4'),{status:400});
-    await probeSeedance25ReferenceDuration(file.buffer,file,'video',{...options,requireAudioTrack:request.model === H3_TURBO_CONTRACT.charswap.model});
+    const sourceDuration = await probeSeedance25ReferenceDuration(file.buffer,file,'video',{...options,requireAudioTrack:request.model === H3_TURBO_CONTRACT.charswap.model});
+    if (spec.noPrompt && sourceDuration < Number(payload.seconds)) throw boundaryError('快速换角时长不得超过源视频', 'H3_FAST_SOURCE_TOO_SHORT', 400);
     preparedVideos.push({buffer:file.buffer,mime:'video/mp4'});
   }
   if (preparedVideos.reduce((sum,file)=>sum+file.buffer.length,0) > (spec.videoBytes || 0)) throw Object.assign(new Error('H3 video references exceed 50 MiB'),{status:400});
@@ -6275,11 +6526,201 @@ async function submitHeygenVideoTask(request,apiKey,options={}) {
 async function queryHeygenVideoTask(taskId,apiKey,options={}) {
   return queryNov21LegacyVideoTask(taskId,apiKey,options,NOV21_CONTRACT.heygen.models,NOV21_CONTRACT.heygen.models[0]);
 }
-async function queryNov21LegacyVideoTask(taskId, apiKey, options, models, fallback) {
+
+async function buildHappyWanVideoPayload(request, apiKey, options = {}) {
+  const { buildHappyWanPayload } = await import('../shared/happyWanContract.mjs');
+  const built = buildHappyWanPayload(HAPPYWAN_CONTRACT, request);
+  const { payload, references } = built;
+  const limits = HAPPYWAN_CONTRACT.reference;
+  const specs = [
+    ['image', references.images, payload, 'images', limits.imageBytes, ['image/jpeg','image/png','image/webp']],
+    ['video', references.videos, payload.metadata, 'video_url', limits.videoBytes, ['video/mp4','video/quicktime']],
+    ['audio', references.audios, payload.metadata, 'audio_urls', limits.audioBytes, ['audio/mpeg','audio/mp3','audio/wav','audio/x-wav','audio/wave']],
+  ];
+  for (const [kind, sources, target, field, maxBytes, formats] of specs) {
+    if (!sources.length) continue;
+    target[field] = [];
+    let total = 0;
+    for (const source of sources) {
+      // Small files use the shared uploader; its validation runs before posting.
+      const validateBuffer = async (buffer, file) => {
+        if (kind === 'image') {
+          const { format } = await sharp(buffer).metadata();
+          if (!['jpeg', 'png', 'webp'].includes(format)) throw boundaryError('HappyWan requires JPEG, PNG or WebP', 'HAPPYWAN_MEDIA_FORMAT', 400);
+          return;
+        }
+        let duration;
+        if (kind === 'video') {
+          if (buffer.subarray(4, 8).toString() !== 'ftyp') throw boundaryError('HappyWan requires MP4 or MOV', 'HAPPYWAN_MEDIA_FORMAT', 400);
+          const probe = await probeFashVsrInput(buffer, file, { ...options, readFrameRate: true });
+          if (!(probe.width > 0 && probe.height > 0 && probe.fps >= limits.videoMinFps && probe.fps <= limits.videoMaxFps)) {
+            throw boundaryError('HappyWan reference video must be 24–60 fps', 'HAPPYWAN_VIDEO_FPS', 400);
+          }
+          duration = probe.duration;
+        } else {
+          const wav = buffer.subarray(0, 4).toString() === 'RIFF' && buffer.subarray(8, 12).toString() === 'WAVE';
+          const mp3 = buffer.subarray(0, 3).toString() === 'ID3' || (buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0);
+          if (!wav && !mp3) throw boundaryError('HappyWan requires WAV or MP3', 'HAPPYWAN_MEDIA_FORMAT', 400);
+          duration = await probeSeedance25ReferenceDuration(buffer, file, kind, { ...options, requiredReferenceStream: true });
+        }
+        if (!Number.isFinite(duration) || duration < limits.minSeconds || duration > limits.maxSeconds || total + duration > limits.maxSeconds + 0.001) {
+          throw boundaryError('HappyWan references must each be 2–45 seconds, up to 45 seconds total per media type', 'HAPPYWAN_MEDIA_DURATION', 400);
+        }
+        total += duration;
+      };
+      if (kind === 'video') {
+        const file = await mediaBuffer(source, kind, maxBytes, options);
+        const mime = String(file.mime || '').split(';')[0].toLowerCase();
+        if (!formats.includes(mime)) throw boundaryError('HappyWan requires MP4 or MOV', 'HAPPYWAN_MEDIA_FORMAT', 400);
+        await validateBuffer(file.buffer, file);
+        if (file.buffer.length > limits.uploadBytes) {
+          const url = normalizeT8LocalMediaRef(source);
+          if (!/^https?:\/\//i.test(url) || isT8LocalMediaPath(url)) {
+            throw boundaryError('HappyWan videos over 50 MB require a public video URL; the site upload endpoint is limited to 50 MB', 'HAPPYWAN_UPLOAD_SIZE', 400);
+          }
+          target[field].push(url);
+          continue;
+        }
+        // Avoid a second fetch of ordered video slots; no URL is persisted.
+        target[field].push(await uploadMedia(`data:${mime};base64,${file.buffer.toString('base64')}`, kind, apiKey, {
+          ...options, maxBytes: limits.uploadBytes,
+        }));
+      } else {
+        target[field].push(await uploadMedia(source, kind, apiKey, {
+          ...options, maxBytes, allowedMimes: formats, validateBuffer, cacheVariant: 'happywan',
+          // Durations must be counted for every audio slot, including duplicates.
+          ...(kind === 'audio' ? { uploadCacheTtlMs: 0 } : {}),
+        }));
+      }
+    }
+  }
+  return built;
+}
+
+async function submitHappyWanVideoTask(request, apiKey, options = {}) {
+  if (!String(apiKey || '').trim()) throw new Error('Missing budget-house API Key');
+  const { payload, taskType } = await buildHappyWanVideoPayload(request, apiKey, options);
+  const label = 'HappyWan submit';
+  const response = await fetchProviderResponse(getFetchImpl(options), `${cleanBaseUrl(options.baseUrl)}/v1/video/generations`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }, body: JSON.stringify(payload),
+  }, options, label);
+  const data = await responseJson(response, label);
+  if (!response.ok) throw createUpstreamError(data, response);
+  const taskId = requiredTaskId(data?.task_id || data?.id || data?.data?.task_id || data?.data?.id, label, response);
+  return { taskId, model: payload.model, taskType, ...safeProviderTrace(response, data, { pollCount: 0 }) };
+}
+
+async function queryHappyWanVideoTask(taskId, apiKey, options = {}) {
+  if (!HAPPYWAN_CONTRACT.models.includes(options.model)) throw boundaryError('Unknown HappyWan model for this task', 'HAPPYWAN_MODEL', 400);
+  return queryNov21LegacyVideoTask(taskId, apiKey, options, HAPPYWAN_CONTRACT.models, undefined, 'HappyWan query');
+}
+
+async function buildMagi2VideoPayload(request, apiKey, options = {}) {
+  const { buildMagi2Payload } = await import('../shared/magi2Contract.mjs');
+  const { payload, references, taskType } = buildMagi2Payload(MAGI2_CONTRACT, request);
+  const specs = [
+    { kind: 'image', sources: references.images, target: payload, field: 'images' },
+    { kind: 'video', sources: references.videos, target: payload.metadata, field: 'video_url' },
+    { kind: 'audio', sources: references.audios, target: payload.metadata, field: 'audio_urls' },
+  ];
+  const { minSeconds, maxSeconds, totalSecondsPerKind } = MAGI2_CONTRACT.reference;
+  for (const { kind, sources, target, field } of specs) {
+    if (!sources.length) continue;
+    let total = 0;
+    const uploadOptions = kind === 'image'
+      ? { ...options, normalizeImagePng: true, cacheVariant: 'magi2-png' }
+      : {
+        ...options,
+        // Validation uses the duration of each slot, including repeated sources.
+        uploadCacheTtlMs: 0,
+        async validateBuffer(buffer, file) {
+          const duration = await probeSeedance25ReferenceDuration(buffer, file, kind, {
+            ...options, requiredReferenceStream: true,
+          });
+          if (duration < minSeconds || duration > maxSeconds) {
+            throw Object.assign(new Error(`Magi 2 ${kind} references must be 2–30 seconds each`), { status: 400 });
+          }
+          total += duration;
+          if (total > totalSecondsPerKind + 0.001) {
+            throw Object.assign(new Error(`Magi 2 total ${kind} duration cannot exceed 30 seconds`), { status: 400 });
+          }
+        },
+      };
+    target[field] = [];
+    for (const source of sources) {
+      target[field].push(await uploadMedia(source, kind, apiKey, uploadOptions));
+    }
+  }
+  return { payload, model: payload.model, taskType };
+}
+
+async function submitMagi2VideoTask(request, apiKey, options = {}) {
+  if (!String(apiKey || '').trim()) throw new Error('Missing budget-house API Key');
+  const built = await buildMagi2VideoPayload(request, apiKey, options);
+  const label = 'Magi 2 submit';
+  const response = await fetchProviderResponse(getFetchImpl(options), `${cleanBaseUrl(options.baseUrl)}/v1/video/generations`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify(built.payload),
+  }, options, label);
+  const data = await responseJson(response, label);
+  if (!response.ok) throw createUpstreamError(data, response);
+  const taskId = requiredTaskId(data?.task_id || data?.id || data?.data?.task_id || data?.data?.id, label, response);
+  return { taskId, model: built.model, taskType: built.taskType, ...safeProviderTrace(response, data, { pollCount: 0 }) };
+}
+
+async function queryMagi2VideoTask(taskId, apiKey, options = {}) {
+  return queryNov21LegacyVideoTask(taskId, apiKey, options, MAGI2_CONTRACT.models, undefined, 'Magi 2 query');
+}
+
+async function buildDec06VideoPayload(request, apiKey, options = {}) {
+  const { images, videos, audios, ...built } = dec06.buildVideo(request);
+  const { payload } = built;
+  const isRelay = built.model === dec06.relay.model;
+  if (isRelay || built.model === dec06.contract.video.flash) {
+    const file = await mediaBuffer(videos[0], 'video', undefined, options);
+    const mime = String(file.mime || '').split(';')[0];
+    if (!['video/mp4', 'video/quicktime'].includes(mime) || file.buffer.subarray(4, 8).toString() !== 'ftyp') throw boundaryError(isRelay ? 'RelayVSR requires an MP4 or MOV file' : 'FlashVSR+ requires an MP4 or MOV file', isRelay ? 'RELAYVSR_FORMAT' : 'FLASHVSR_PLUS_FORMAT', 400);
+    const probe = await probeFashVsrInput(file.buffer, file, isRelay ? { ...options, readFrameRate: true } : options);
+    const { width, height, duration } = probe;
+    if (isRelay) dec06.validateRelayProbe(probe);
+    else if (!(duration > 0 && duration <= 60) || !(Math.max(width, height) < 2560 && Math.min(width, height) > 0)) throw boundaryError('FlashVSR+ requires a video ≤60 seconds with long edge under 2560 pixels', 'FLASHVSR_PLUS_LIMIT', 400);
+    payload.metadata.video_url = [await uploadMedia(`data:${mime};base64,${file.buffer.toString('base64')}`, 'video', apiKey, options)];
+    return built;
+  }
+  const specs = [['image', images, payload, 'images'], ['video', videos, payload.metadata, 'video_url'], ['audio', audios, payload.metadata, 'audio_urls']];
+  for (const [kind, sources, target, key] of specs) {
+    if (!sources.length) continue;
+    target[key] = [];
+    for (const source of sources) target[key].push(await uploadMedia(source, kind, apiKey, options));
+  }
+  return built;
+}
+
+async function submitDec06VideoTask(request, apiKey, options = {}) {
+  if (!String(apiKey || '').trim()) throw new Error('Missing budget-house API Key');
+  const built = await buildDec06VideoPayload(request, apiKey, options);
+  const label = 'seedance.nz video submit';
+  const response = await fetchProviderResponse(getFetchImpl(options), `${cleanBaseUrl(options.baseUrl)}/v1/video/generations`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }, body: JSON.stringify(built.payload),
+  }, options, label);
+  const data = await responseJson(response, label);
+  if (!response.ok) throw createUpstreamError(data, response);
+  const taskId = requiredTaskId(data?.task_id || data?.id || data?.data?.task_id || data?.data?.id, label, response);
+  return { taskId, model: built.model, taskType: built.taskType, ...safeProviderTrace(response, data, { pollCount: 0 }) };
+}
+
+async function queryDec06VideoTask(taskId, apiKey, options = {}) {
+  if (!dec06.videoModels.includes(options.model)) throw boundaryError('Unknown video model for this task', 'DEC06_VIDEO_MODEL', 400);
+  const result = await queryLegacyVideoTask(taskId, apiKey, { ...options, preserveVideoUrls: true, expectedModel: options.model }, options.model === dec06.relay.model ? 'RelayVSR' : 'Vivix / PixVerse / FlashVSR+');
+  return { ...result, taskId, model: options.model };
+}
+
+async function queryNov21LegacyVideoTask(taskId, apiKey, options, models, fallback, label = 'H3 Lowprice query') {
   if (!String(apiKey || '').trim()) throw new Error('Missing budget-house API Key');
   const response=await fetchProviderResponse(getFetchImpl(options),cleanBaseUrl(options.baseUrl)+'/v1/video/generations/'+encodeURIComponent(taskId),{
-    method:'GET',headers:{Authorization:'Bearer '+apiKey}},options,'H3 Lowprice query');
-  const data=await responseJson(response,'H3 Lowprice query');
+    method:'GET',headers:{Authorization:'Bearer '+apiKey}},options,label);
+  const data=await responseJson(response,label);
   if (!response.ok) throw createUpstreamError(data,response);
   const record=data?.data||data,nested=record?.data||{};
   const api = await h3TurboApi();
@@ -6403,9 +6844,20 @@ async function queryImageTask(taskId, apiKey, options = {}) {
   const record = data?.data && typeof data.data === 'object' ? data.data : data;
   const status = normalizeImageTaskStatus(record?.status || data?.status);
   const nested = record?.data && typeof record.data === 'object' ? record.data : {};
-  const imageUrls = status === 'succeeded' ? imageTaskResultUrls(record, nested) : [];
+  if (options.model === dec06.ben.model && [record?.model, nested?.model].filter(Boolean).some(model => model !== options.model)) {
+    throw boundaryError('Provider returned a different image model', 'BEN3_MODEL_MISMATCH', 502);
+  }
+  const nb3 = await import('../shared/banana3BudgetContract.mjs');
+  const layerModel = (options.model || record.model) === nb3.banana3Budget.layers;
+  if (layerModel && [record.model, nested.model].filter(Boolean).some(model => model !== nb3.banana3Budget.layers)) {
+    throw boundaryError('Provider returned a different image model', 'NB3_LAYER_MODEL_MISMATCH', 502);
+  }
+  const nb3LayerResults = layerModel && status === 'succeeded'
+    ? nb3.readBanana3Layers([nested.content, record.content].find(value => Array.isArray(value?.image_urls)))
+    : undefined;
+  const imageUrls = nb3LayerResults?.urls ?? (status === 'succeeded' ? imageTaskResultUrls(record, nested) : []);
   const rawLayers = nested?.content?.layers;
-  let layers;
+  let layers = nb3LayerResults?.layers;
   if (rawLayers !== undefined && require('../shared/seedream55DraftContract.json').layerModels.includes(record.model || options.model)) {
     if (!Array.isArray(rawLayers) || rawLayers.length !== imageUrls.length || rawLayers.some((layer, index) => !layer || layer.url !== imageUrls[index])) throw Object.assign(new Error('Seedream layer metadata does not match image order'), { status: 502 });
     layers = rawLayers.map(layer => Object.fromEntries(['url','outputType','size','text','zindex','boundingBox','description','name'].filter(key => layer[key] !== undefined && JSON.stringify(layer[key]).length <= 16384).map(key => [key, layer[key]])));
@@ -6436,6 +6888,27 @@ async function queryImageTask(taskId, apiKey, options = {}) {
 }
 
 async function buildHunyuan3dPayload(request, apiKey, options = {}) {
+  if (dec02.model3d.includes(request.model)) {
+    const { model, payload, images, taskType } = dec02.build3d(request);
+    const validated = [];
+    for (let index = 0; index < images.length; index += 1) {
+      const file = await mediaBuffer(images[index], 'image', 10 * 1024 * 1024, options);
+      const image = sharp(file.buffer, { failOn: 'error' });
+      const { format, width, height } = await image.metadata();
+      if (!(index === 0 ? ['jpeg', 'png', 'webp'] : ['jpeg', 'png']).includes(format) || Math.min(width, height) < 128 || Math.max(width, height) > 5000) {
+        throw boundaryError('Hunyuan 3D 3.6 views require 128–5000 px JPEG/PNG (WebP allowed for front view only)', 'HUNYUAN36_IMAGE', 400);
+      }
+      await image.stats();
+      validated.push(`data:image/${format};base64,${file.buffer.toString('base64')}`);
+    }
+    if (validated.length) {
+      payload.images = [];
+      for (const source of validated) payload.images.push(await uploadMedia(source, 'image', apiKey, {
+        ...options, maxBytes: 10 * 1024 * 1024, cacheVariant: 'hunyuan3d-v36-original',
+      }));
+    }
+    return { model, payload, taskType };
+  }
   if(request.model===NOV21_CONTRACT.miora.model){
     const payload=(await nov21Api()).model3d(request),prepared=[];
     for(const source of payload.images||[]){const file=await mediaBuffer(source,'image',NOV21_CONTRACT.miora.maxBytes,options),info=await sharp(file.buffer).metadata();if(!['jpeg','png','webp'].includes(info.format))throw Object.assign(new Error('Miora requires JPEG/PNG/WebP views'),{status:400});await sharp(file.buffer).stats();prepared.push({buffer:file.buffer,mime:'image/'+(info.format==='jpeg'?'jpeg':info.format)});}
@@ -6552,8 +7025,11 @@ async function queryHunyuan3dTask(taskId, apiKey, options = {}) {
   const model = String(record.model || record.data?.model || options.model || '');
   if(options.model && model!==options.model)throw new Error('3D result model mismatch');
   const tripoResult = status === 'succeeded' ? model===NOV21_CONTRACT.miora.model ? require('./miora3d').parseFiles(record) : tripo3d.MODELS.includes(model) ? tripo3d.parseFiles(record) : null : null;
-  const rankedModelUrls = status === 'succeeded' ? tripoResult ? tripoResult.modelUrls : model3dResultUrls(record) : [];
-  const modelUrls = rankedModelUrls.length ? [rankedModelUrls[0]] : [];
+  const isHunyuan36 = dec02.model3d.includes(model);
+  const content = record.data?.content || record.content || {};
+  const rankedModelUrls = status === 'succeeded' ? tripoResult ? tripoResult.modelUrls : isHunyuan36
+    ? model3dResultUrls([record.result_url, content.file_url, content.file_urls]) : model3dResultUrls(record) : [];
+  const modelUrls = isHunyuan36 ? rankedModelUrls : rankedModelUrls.slice(0, 1);
   return {
     status,
     progress: safeProgress(record?.progress ?? data?.progress),
@@ -6795,6 +7271,9 @@ async function queryLegacyVideoTask(taskId, apiKey, options = {}, label = 'Vosr2
   const data = await responseJson(response, `seedance.nz ${label}任务查询`);
   if (!response.ok) throw createUpstreamError(data, response);
   const body = data?.data && typeof data.data === 'object' ? data.data : data;
+  if (options.expectedModel && [body?.model, body?.data?.model].filter(Boolean).some(model => model !== options.expectedModel)) {
+    throw boundaryError('Provider returned a different video model', 'DEC06_VIDEO_MODEL_MISMATCH', 502);
+  }
   const status = normalizeStatus(body?.status || body?.data?.status);
   const videoUrl = String(
     body?.result_url
@@ -6918,6 +7397,9 @@ function resetCachesForTests() {
 }
 
 module.exports = {
+  buildMagi2VideoPayload, submitMagi2VideoTask, queryMagi2VideoTask,
+  buildHappyWanVideoPayload, submitHappyWanVideoTask, queryHappyWanVideoTask,
+  buildDec06VideoPayload, submitDec06VideoTask, queryDec06VideoTask,
   H3_TURBO_CONTRACT, buildH3TurboPayload, submitH3TurboVideoTask, queryH3TurboVideoTask,
   VIDU_Q4_MODELS,
   FLUX3_IMAGE_MODEL,

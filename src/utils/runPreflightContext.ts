@@ -1,8 +1,10 @@
 import { isPreviewImage, isFluxVariant } from './previewMuseFlux.ts';
+import { isBanana3Budget } from '../../backend/src/shared/banana3BudgetContract.mjs';
 import type { Edge, Node } from '@xyflow/react';
 import { readMotionPending, motionVersions } from './motionVideo.ts';
 import { IMAGE_MODELS, VIDEO_MODELS, isFalModel, isFalVideoModel, isMaiImageModel, MAI_IMAGE_TAB, ZHENZHEN_IMAGE_NB_21_MODEL, FLUX3_IMAGE_MODEL } from '../providers/models.ts';
-import { MOSS_IMAGE_MODEL } from '../providers/models.ts';
+import { MOSS_IMAGE_MODEL, MOSS_JC_IMAGE_MODEL } from '../providers/models.ts';
+import { NEW_IMAGE_CONTRACT } from './g26Krea';
 import type { ApiSettings, AdvancedProviderConfig } from '../types/canvas.ts';
 import type { AssetRef, CollaborationExecutionPolicySnapshot } from '../types/project.ts';
 import { advancedProviderModelOptions, advancedProviderCredentialReady } from './advancedProviders.ts';
@@ -368,7 +370,12 @@ function builtInCredentialNotice(node: Node, settings: ApiSettings): RunPrefligh
 
   if (node.type === 'image') {
     const { definition, apiModel } = imageModelSelection(data);
-    if (definition?.paramKind === 'kling-image' || definition?.paramKind === 'h3-turbo-image' || isPreviewImage(apiModel) || isFluxVariant(apiModel) || definition?.id === MOSS_IMAGE_MODEL || apiModel === MOSS_IMAGE_MODEL || definition?.id === MAI_IMAGE_TAB || isMaiImageModel(apiModel) || definition?.id === FLUX3_IMAGE_MODEL || data.apiModel === ZHENZHEN_IMAGE_NB_21_MODEL) {
+    if ((definition?.paramKind === 'mj' || definition?.id === 'nano-banana-3') && data.imageBuiltinSource === 'seedance-nz'
+      || definition?.id === 'nano-banana-3' && isBanana3Budget(String(data.apiModel ?? ''))) {
+      return configuredSecret(settings.zhenzhenSd2ApiKey) ? null
+        : capabilityNotice(node, 'provider.seedance-nz-credential-missing', missingDomesticCredentialMessage());
+    }
+    if (definition?.paramKind === 'dec06-image' || definition?.id === NEW_IMAGE_CONTRACT.anima.tab || definition?.paramKind === 'kling-image' || definition?.paramKind === 'h3-turbo-image' || isPreviewImage(apiModel) || isFluxVariant(apiModel) || definition?.id === MOSS_IMAGE_MODEL || apiModel === MOSS_IMAGE_MODEL || apiModel === MOSS_JC_IMAGE_MODEL || definition?.id === MAI_IMAGE_TAB || isMaiImageModel(apiModel) || definition?.id === FLUX3_IMAGE_MODEL || data.apiModel === ZHENZHEN_IMAGE_NB_21_MODEL) {
       return configuredSecret(settings.zhenzhenSd2ApiKey)
         ? null
         : capabilityNotice(node, 'provider.seedance-nz-credential-missing', missingDomesticCredentialMessage());
@@ -392,7 +399,7 @@ function builtInCredentialNotice(node: Node, settings: ApiSettings): RunPrefligh
 
   if (node.type === 'video') {
     const { definition, apiModel } = videoModelSelection(data);
-    if (definition?.kind === 'heygen' || definition?.kind === 'h3-lowprice' || definition?.kind === 'muse' || definition?.kind === 'happyhorse' || definition?.kind === 'hailuo' || definition?.kind === 'kling' || definition?.kind === 'upscaler' || definition?.kind === 'vidu' || definition?.kind === 'wan') {
+    if (definition?.kind === 'vivix' || definition?.kind === 'pixverse' || definition?.kind === 'magi' || definition?.kind === 'happywan' || definition?.kind === 'heygen' || definition?.kind === 'h3-lowprice' || definition?.kind === 'muse' || definition?.kind === 'happyhorse' || definition?.kind === 'hailuo' || definition?.kind === 'kling' || definition?.kind === 'upscaler' || definition?.kind === 'vidu' || definition?.kind === 'wan') {
       return configuredSecret(settings.zhenzhenSd2ApiKey)
         ? null
         : capabilityNotice(node, 'provider.seedance-nz-credential-missing', missingDomesticCredentialMessage());
@@ -425,7 +432,7 @@ function builtInCredentialNotice(node: Node, settings: ApiSettings): RunPrefligh
 
   if (node.type === 'audio') {
     if (
-      ['seed-audio', 'whisper', 'qwen3-tts', 'gemini-tts', 'minimax', 'mureka'].includes(String(data.audioProviderMode || ''))
+      ['seed-audio', 'whisper', 'mai-transcribe', 'qwen3-tts', 'gemini-tts', 'minimax', 'mureka'].includes(String(data.audioProviderMode || ''))
       || (data.audioProviderMode === 'suno' && data.sunoPlatform === 'seedance-nz')
     ) {
       return configuredSecret(settings.zhenzhenSd2ApiKey)

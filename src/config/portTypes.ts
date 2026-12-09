@@ -1,3 +1,4 @@
+import relayBen from '../../backend/src/shared/relayBenContract.json';
 /**
  * 节点端口语义注册表(连接类型校验核心)
  *
@@ -19,6 +20,8 @@
  */
 import type { Node } from '@xyflow/react';
 import schemaManifest from '../../backend/src/shared/canvasNodeSchema.json' with { type: 'json' };
+import happyWan from '../../backend/src/shared/happyWanContract.json';
+import { happyWanProfile } from '../../backend/src/shared/happyWanContract.mjs';
 import klingV4 from '../../backend/src/shared/klingV4Contract.json';
 import { normalizeRandomRouteSettings, randomRouteOutputHandle } from '../utils/randomRoute.ts';
 
@@ -301,9 +304,20 @@ export function resolveNodeConnectionPorts(node: Node | null | undefined): NodeC
   const authority = staticAuthority(node.type);
   if (!authority.resolved) return authority;
   const data = ((node.data || {}) as Record<string, unknown>);
+  const isBuiltIn = !data.providerId && (!data.providerSource || ['zhenzhen', 'seedance-nz'].includes(String(data.providerSource)));
+  if (node.type === 'image' && isBuiltIn && data.model === relayBen.ben.model) {
+    return { ...authority, inputs: authority.inputs.map(port => ({ ...portWithKinds(port, ['image']), maxConnections: 1 })) };
+  }
   if (authority.resolver === 'static') return authority;
   if (authority.resolver === 'video') {
     const model = String(data.klingV4Pending && typeof data.klingV4Pending === 'object' ? (data.klingV4Pending as Record<string, unknown>).model : data.model || '');
+    if (isBuiltIn && model === relayBen.relay.model) {
+      return { ...authority, inputs: authority.inputs.map(port => ({ ...portWithKinds(port, ['video']), maxConnections: 1 })), outputs: authority.outputs.map(port => portWithKinds(port, ['video'])) };
+    }
+    const happyWanInput = isBuiltIn ? happyWanProfile(happyWan, model) : null;
+    if (happyWanInput) {
+      return { ...authority, inputs: authority.inputs.map(port => portWithKinds(port, happyWanInput.inputKinds)) };
+    }
     const auxiliary = klingV4.auxiliaryModels.includes(model) && (!data.providerSource || data.providerSource === 'zhenzhen');
     const kinds: PortType[] = auxiliary ? model.endsWith('voice') ? ['text', 'audio', 'metadata'] : ['text', 'metadata'] : ['video'];
     return { ...authority, outputs: authority.outputs.map(port => portWithKinds(port, kinds)) };

@@ -1,4 +1,10 @@
+const grok15Edit = require('../../../backend/src/shared/grok15ImageEditContract.json');
+const { contract: dec06, imageModels: dec06Images, videoModels: dec06Videos, relay, ben } = require('../../../backend/src/providers/dec06Media');
+const happyWan = require('../../../backend/src/shared/happyWanContract.json');
+const magi2 = require('../../../backend/src/shared/magi2Contract.json');
 const nov21=require('../../../backend/src/shared/nov21ModelsContract.json');
+const seedTts3=require('../../../backend/src/shared/seedTts3Contract.json');
+const dec02=require('../../../backend/src/providers/dec02Media');
 const pmf = require('../../../backend/src/shared/previewMuseFluxContract.json');
 const newModels=require('../../../backend/src/providers/g26Krea3d');
 const tripo3d = require('../../../backend/src/providers/tripo3d');
@@ -24,11 +30,16 @@ const BACKEND_TARGET = path.join(ROOT, 'backend', 'src', 'shared', 'creativeMode
 const CLI_TARGET = path.join(ROOT, 'tools', 'zcanvas-cli', 'generated', 'creative-runtime-catalog.json');
 
 const SOURCE_PATHS = [
+  path.join(ROOT,'backend/src/shared/grok15ImageEditContract.json'),
+  path.join(ROOT, 'backend/src/shared/relayBenContract.json'), path.join(ROOT, 'backend/src/shared/dec06MediaContract.json'), path.join(ROOT, 'backend/src/providers/dec06Media.js'),
+  path.join(ROOT,'backend/src/shared/happyWanContract.json'), path.join(ROOT,'backend/src/shared/happyWanContract.mjs'),
+  path.join(ROOT,'backend/src/shared/magi2Contract.json'), path.join(ROOT,'backend/src/shared/magi2Contract.mjs'),
   path.join(ROOT,'backend/src/shared/nov21ModelsContract.json'),path.join(ROOT,'backend/src/shared/nov21ModelsContract.mjs'),path.join(ROOT,'backend/src/providers/miora3d.js'),
   path.join(ROOT,'backend/src/shared/nov19ModelsContract.json'),path.join(ROOT,'backend/src/shared/nov19ModelsContract.mjs'),path.join(ROOT,'backend/src/shared/qwenAudio31Voices.json'),
   MODEL_SOURCE,
   SEEDANCE_SOURCE,
   MIDJOURNEY_SOURCE,
+  path.join(ROOT, 'backend', 'src', 'shared', 'midjourneyNzVersionContract.json'),
   SEEDANCE_NZ_LLM_SOURCE,
   SEEDANCE_NZ_PROVIDER_SOURCE,
   SEEDREAM_NZ_CONTRACT_SOURCE,
@@ -37,6 +48,8 @@ const SOURCE_PATHS = [
   path.join(ROOT, 'backend', 'src', 'shared', 'mossImageContract.json'),
   path.join(ROOT, 'backend', 'src', 'shared', 'previewMuseFluxContract.json'),
   path.join(ROOT,'backend','src','shared','g26Krea3dContract.json'),
+  path.join(ROOT,'backend','src','shared','dec02MediaContract.json'),
+  path.join(ROOT,'backend','src','providers','dec02Media.js'),
   path.join(ROOT,'backend','src','shared','tripo3dContract.json'),
   path.join(ROOT,'backend','src','shared','seedream55DraftContract.json'),
   path.join(ROOT,'backend','src','shared','seedream55DraftContract.mjs'),
@@ -181,13 +194,14 @@ function buildRuntimeCatalog() {
   const budgetImageModels = new Set([h3Turbo.minimax.model,h3Turbo.qwen.model,
     ...(models.ZHENZHEN_BUDGET_IMAGE_MODELS || []),
     ...(models.QWEN_IMAGE_30_MODELS || []),
+    ...dec06Images,
     ...(models.SEEDREAM_LAYER_DECOMPOSITION_MODELS || []),
     ...(models.WAN27_GLOBAL_IMAGE_MODELS || []),
   ].map(String));
   const budgetVideoModels = new Set([
     ...(seedanceNz.ZHENZHEN_APIMART_VIDEO_MODELS || []),
   ].map(String));
-  const seedanceNzVideoKinds = new Set(['wan', 'happyhorse', 'hailuo', 'vidu', 'kling', 'upscaler', 'seedance25', 'h3-lowprice', 'heygen', 'muse']);
+  const seedanceNzVideoKinds = new Set(['wan', 'happyhorse', 'hailuo', 'vidu', 'kling', 'upscaler', 'seedance25', 'h3-lowprice', 'heygen', 'magi', 'muse', 'vivix', 'pixverse', 'happywan']);
 
   const llm = [];
   for (const item of models.LLM_MODELS || []) {
@@ -232,7 +246,10 @@ function buildRuntimeCatalog() {
   for (const family of models.IMAGE_MODELS || []) {
     for (const option of family.apiModelOptions || [{ value: family.apiModel, label: family.label }]) {
       const provider = optionProvider(option, 'zhenzhen', budgetImageModels);
-      const newTextOnly=newModels.imageModels.includes(option.value)&&option.maxReferenceImages===0;
+      const fluxVariant = pmf.flux.models.includes(option.value);
+      const maxReferences = provider === 'fal' ? models.FAL_REGISTRY?.[option.value]?.maxRefs ?? option.maxReferenceImages ?? family.maxReferenceImages
+        : fluxVariant && option.value.endsWith('-t2i') ? 0 : option.maxReferenceImages ?? family.maxReferenceImages;
+      const textOnly = maxReferences === 0;
       image.push(modelEntry(
         'image',
         provider,
@@ -241,29 +258,54 @@ function buildRuntimeCatalog() {
         family.id,
         {
           tabLabel: family.tabLabel,
-          capabilities: newTextOnly?['t2i']:family.capabilities,
+          capabilities: textOnly ? ['t2i'] : fluxVariant && option.value.endsWith('-i2i') ? ['i2i', 'edit'] : family.capabilities,
           parameterKind: option.paramKind || family.paramKind,
           aspectRatios: family.aspectRatios,
           defaultAspectRatio: family.defaultAspectRatio,
           sizes: option.sizes || family.sizes,
           defaultSize: option.sizes?.[0] || family.defaultSize,
-          supportsReference: !newTextOnly&&family.supportsReference === true,
-          maxReferenceImages: option.maxReferenceImages ?? family.maxReferenceImages,
+          supportsReference: !textOnly && family.supportsReference === true,
+          maxReferenceImages: maxReferences,
           description: family.description,
+          ...([newModels.contract.anima.model,newModels.contract.anima.baseModel].includes(option.value) ? { ratioField: 'animaRatio', maxOutputs: 1, nativeSeed: false } : {}),
           ...(family.paramKind==='h3-turbo-image'?{seedField:'h3TurboSeed',seedRange:[-1,2147483647],originalOutput:true,outputFormats:family.id===h3Turbo.minimax.model?h3Turbo.minimax.formats:undefined,promptMaxUtf8Bytes:family.id===h3Turbo.qwen.model?8192:undefined,resolution720pRequiresReferences:family.id===h3Turbo.qwen.model,sharedParameterContract:'backend/src/shared/h3TurboContract.mjs'}:{}),
+          ...(option.value === ben.model ? {
+            sharedParameterContract: 'backend/src/shared/relayBenContract.json',
+            endpoint: '/v1/image/generations', inputKinds: ['image'], outputKinds: ['image'],
+            exactReferenceImages: 1, inputMinEdge: ben.minEdge, inputPixelLimit: ben.pixelLimit, outputFormat: 'png', transparentBackground: true,
+          } : dec06Images.includes(option.value) ? {
+            sharedParameterContract: 'backend/src/shared/dec06MediaContract.json', endpoint: '/v1/image/generations',
+            aspectRatios: option.value === dec06.image.flux ? dec06.image.fluxRatios : option.value === dec06.image.recraft ? dec06.image.recraftRatios : [],
+            resolutions: option.value === dec06.image.flux ? dec06.image.fluxResolutions : option.value === dec06.image.kandinsky ? dec06.image.kandinskyResolutions : [],
+            ...([dec06.image.rmbg, dec06.image.kandinsky].includes(option.value) ? { exactReferenceImages: 1 } : {}),
+            ...(option.value === dec06.image.rmbg ? { outputFormat: 'png', transparentBackground: true } : {}),
+          } : {}),
           ...(option.value===nov21.longImage.model?{parameterKind:'kling-long-image',sharedParameterContract:'backend/src/shared/nov21ModelsContract.mjs',skills:nov21.longImage.skills,ecommerceReferences:{min:1,max:3},webpageRoles:['style','subject'],resolutions:nov21.longImage.resolutions,unsupportedFields:['n','size','width','height'],outputFormat:'png'}:{}),
         },
         option.disabled !== true,
       ));
     }
   }
+  for (const option of models.BANANA3_BUDGET_OPTIONS) {
+    const layered = option.value === models.BANANA3_BUDGET.layers;
+    image.push(modelEntry('image', 'seedance-nz', option.value, option.label, models.BANANA3_WORKSHOP.family, {
+      tabLabel: '香蕉3', capabilities: layered ? ['i2i'] : ['t2i', 'i2i', 'edit'],
+      endpoint: '/v1/image/generations', sharedParameterContract: 'backend/src/shared/banana3BudgetContract.mjs',
+      aspectRatios: models.BANANA3_BUDGET.ratios, defaultAspectRatio: 'auto',
+      sizes: option.sizes, defaultSize: layered ? '2K' : '1K',
+      supportsReference: true, maxReferenceImages: layered ? 1 : 14,
+      ...(layered ? { exactReferenceImages: 1, outputFormat: 'png', outputs: [3, 6], preservesAllLayers: true, promptOptional: true } : { outputs: [1, 1] }),
+    }));
+  }
   for (const rawModel of seedanceNz.IMAGE_MODELS || []) {
     const model = String(rawModel || '').trim();
-    if (!model) continue;
+    if (!model || dec06Images.includes(model) || models.BANANA3_BUDGET_OPTIONS.some(option => option.value === model)) continue;
     if ([nov21.longImage.model,h3Turbo.minimax.model,h3Turbo.qwen.model,...newModels.imageModels,pmf.hy.model, pmf.muse.imageModel, ...pmf.flux.models].includes(model)) continue;
-    const family = model === seedanceNz.NOV19_CONTRACT.kling.model ? model : model === seedanceNz.MOSS_IMAGE_CONTRACT.model ? 'moss-image' : seedanceNz.MAI_IMAGE_MODELS?.has(model) ? 'mai-image-2-6' : model === seedanceNz.FLUX3_IMAGE_MODEL ? 'flux-3-image'
+    const mossJc = model === seedanceNz.MOSS_IMAGE_CONTRACT.jc.model;
+    const family = model === seedanceNz.NOV19_CONTRACT.kling.model ? model : mossJc || model === seedanceNz.MOSS_IMAGE_CONTRACT.model ? 'moss-image' : seedanceNz.MAI_IMAGE_MODELS?.has(model) ? 'mai-image-2-6' : model === seedanceNz.FLUX3_IMAGE_MODEL ? 'flux-3-image'
       : seedanceNz.QWEN_IMAGE_30_MODELS?.has(model)
       ? 'qwen-image-3.0'
+      : model === seedanceNz.QWEN_IMAGE_GLOBAL_21_MODEL ? model
       : model === seedanceNz.VOSR2_IMAGE_UPSCALE_MODEL
         ? 'vosr2-image-upscale'
       : seedanceNz.SEEDREAM_LAYER_DECOMPOSITION_MODELS?.has(model)
@@ -290,7 +332,10 @@ function buildRuntimeCatalog() {
           || model === seedanceNz.ZHENZHEN_IMAGE_GK_V2_REGION_EDIT_MODEL
           ? 'grok-image-tools'
         : 'seedream-v5-pro';
-    const maxReferenceImages = family === 'moss-image' ? 1 : family === 'mai-image-2-6' ? 5 : family === 'flux-3-image' ? 10 : family === 'seedream-layer-decomposition' || family === 'vosr2-image-upscale'
+    const maxReferenceImages = model === seedanceNz.QWEN_IMAGE_GLOBAL_21_MODEL ? models.QWEN_IMAGE_GLOBAL_21_MAX_REFERENCE_IMAGES
+      : model === seedanceNz.NOV19_CONTRACT.kling.model ? seedanceNz.NOV19_CONTRACT.kling.maxImages
+      : model === seedanceNz.ZHENZHEN_IMAGE_G_V2_LOWPRICE_MODEL ? 16
+      : family === 'moss-image' ? (mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.maxImages : seedanceNz.MOSS_IMAGE_CONTRACT.maxImages) : family === 'mai-image-2-6' ? 5 : family === 'flux-3-image' ? 10 : family === 'seedream-layer-decomposition' || family === 'vosr2-image-upscale'
       ? 1
       : family === 'qwen-image-3.0'
         ? (model.endsWith('-i2i') ? 3 : 0)
@@ -308,7 +353,7 @@ function buildRuntimeCatalog() {
               || model === seedanceNz.ZHENZHEN_IMAGE_GK_V15_MODEL
             ? 0
             : model === seedanceNz.ZHENZHEN_IMAGE_GK_V15_EDIT_MODEL
-              ? 1
+              ? grok15Edit.maxReferenceImages
               : model === seedanceNz.ZHENZHEN_IMAGE_GK_V2_EDIT_MODEL
                 ? 3
               : undefined;
@@ -325,6 +370,7 @@ function buildRuntimeCatalog() {
             ? 'Wan Image'
             : family === 'qwen-image-3.0'
               ? 'Qwen Image'
+              : family === seedanceNz.QWEN_IMAGE_GLOBAL_21_MODEL ? 'Qwen 2.1'
               : family === 'seedream-layer-decomposition'
                 ? 'Seedream分层'
               : family === 'vosr2-image-upscale'
@@ -345,13 +391,16 @@ function buildRuntimeCatalog() {
           ? ['i2i', 'edit']
           : family === 'vosr2-image-upscale'
             ? ['i2i']
-          : maxReferenceImages === 0 ? ['t2i'] : ['t2i', 'i2i', 'edit'],
+          : model === seedanceNz.ZHENZHEN_IMAGE_GK_V15_EDIT_MODEL ? ['i2i', 'edit']
+          : maxReferenceImages === 0 ? ['t2i'] : model.endsWith('-i2i') ? ['i2i', 'edit'] : ['t2i', 'i2i', 'edit'],
+        ...(model === seedanceNz.ZHENZHEN_IMAGE_GK_V15_EDIT_MODEL ? { minimumReferenceImages: 1 } : {}),
         parameterKind: family === 'moss-image' ? 'moss-image' : family === 'mai-image-2-6' ? 'mai-image' : family === 'flux-3-image' ? 'flux-image' : family === 'grok-image-tools'
           ? (model === seedanceNz.ZHENZHEN_IMAGE_GK_V2_SEGMENT_MODEL ? 'grok-segment' : 'grok-region-edit')
           : seedanceNz.ZHENZHEN_IMAGE_G25_MODELS?.has(model)
             ? (model === seedanceNz.ZHENZHEN_IMAGE_G25_LOWPRICE_MODEL
               ? 'image-g-v2.5-lowprice'
               : 'image-g-v2.5-official')
+          : family === seedanceNz.QWEN_IMAGE_GLOBAL_21_MODEL ? 'qwen-image-global-2.1'
           : family === 'seedream-v5-pro'
           ? 'seedream-v5'
           : family === 'qwen-image-3.0'
@@ -365,8 +414,9 @@ function buildRuntimeCatalog() {
                 : 'seedance-nz-image',
         supportsReference: maxReferenceImages !== 0,
         maxReferenceImages,
-        ...(family === 'moss-image' ? { sizes: [], aspectRatios: seedanceNz.MOSS_IMAGE_CONTRACT.ratios,
-          defaultSize: '', defaultAspectRatio: seedanceNz.MOSS_IMAGE_CONTRACT.defaultRatio, maxOutputs: 1, nativeSeed: false } : {}),
+        ...(family === 'moss-image' ? { sizes: mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.resolutions : [], aspectRatios: seedanceNz.MOSS_IMAGE_CONTRACT.ratios,
+          defaultSize: mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.defaultResolution : '',
+          defaultAspectRatio: mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.defaultRatio : seedanceNz.MOSS_IMAGE_CONTRACT.defaultRatio, maxOutputs: 1, nativeSeed: false } : {}),
         ...(family === 'mai-image-2-6' ? { sizes: seedanceNz.MAI_IMAGE_CONTRACT.resolutions,
           aspectRatios: seedanceNz.MAI_IMAGE_CONTRACT.sizes, defaultSize: '1k', defaultAspectRatio: '1:1',
           maxOutputs: 1, referenceSizing: 'upstream-controlled', webGrounding: true, nativeSeed: false } : {}),
@@ -391,6 +441,9 @@ function buildRuntimeCatalog() {
   for (const family of models.VIDEO_MODELS || []) {
     const familyBudget = seedanceNzVideoKinds.has(family.kind);
     for (const option of family.apiModelOptions || []) {
+      const h3Profile = family.kind === 'h3-lowprice'
+        ? Object.values(h3Turbo).find(spec => spec.model === option.value && spec.comfyMultiReference)
+        : undefined;
       const provider = optionProvider(
         option,
         familyBudget ? 'seedance-nz' : 'zhenzhen',
@@ -417,8 +470,49 @@ function buildRuntimeCatalog() {
           maxReferenceVideos: option.maxRefVideos ?? (family.supportVideos === true ? 1 : 0),
           maxReferenceAudios: option.maxRefAudios ?? 0,
           description: option.description ?? family.description,
-          ...(family.kind === 'h3-lowprice' ? {sharedParameterContract:'backend/src/shared/h3TurboContract.mjs',nativeSeed:['minimax-h3-comfyui-charswap','minimax-h3-comfyui-wuxi'].includes(option.value),seedField:'h3ComfySeed',...(option.value === 'minimax-h3-comfyui-charswap' ? {framesField:'h3ComfyFrames',durationModeField:'h3ComfyDurationMode',framesRange:{min:22,max:362,step:17}} : {})} : {}),
-          ...(option.value.endsWith('-token')&&family.kind==='h3-lowprice'?{seedField:undefined,fixedResolution:'768p',minimumReferenceImages:1,audioLimitPerFile:true,...(option.value.includes('charswap')?{framesField:'h3ComfyFrames',durationModeField:'h3ComfyDurationMode',framesRange:{min:22,max:362,step:17},exactReferenceVideos:1}:{}),...(option.value.includes('digital-human')?{exactReferenceAudios:1,audioMustFitDuration:true}:{})}:{}),
+          ...(family.kind === 'h3-lowprice' ? {sharedParameterContract:'backend/src/shared/h3TurboContract.mjs',nativeSeed:['minimax-h3-comfyui-charswap','minimax-h3-comfyui-wuxi'].includes(option.value),seedField:'h3ComfySeed',...(option.value === 'minimax-h3-comfyui-charswap' ? {minimumReferenceImages:h3Turbo.charswap.minImages,exactReferenceVideos:h3Turbo.charswap.minVideos,framesField:'h3ComfyFrames',durationModeField:'h3ComfyDurationMode',framesRange:{min:22,max:362,step:17}} : {})} : {}),
+          ...(option.value.endsWith('-token')&&family.kind==='h3-lowprice'?{seedField:undefined,fixedResolution:'768p',minimumReferenceImages:1,audioLimitPerFile:true,...(option.value === h3Turbo.charswapToken.model?{framesField:'h3ComfyFrames',durationModeField:'h3ComfyDurationMode',framesRange:{min:22,max:362,step:17},exactReferenceVideos:1}:{}),...(option.value.includes('digital-human')?{exactReferenceAudios:1,audioMustFitDuration:true}:{})}:{}),
+          ...(option.value === h3Turbo.charswapFastToken.model ? { exactReferenceImages: 1, exactReferenceVideos: 1, inputKinds: ['image', 'video'], prompt: false, durationLimitedBySource: true } : {}),
+          ...(h3Profile ? {
+            seedField: undefined,
+            endpoint: '/v1/video/generations',
+            minimumReferenceImages: h3Profile.minImages,
+            imageMaxBytesPerFile: h3Profile.imageBytes,
+            audioLimitPerFile: true,
+            audioMaxBytesPerFile: h3Profile.audioBytes,
+            ...(h3Profile.wuxiaToggle ? {wuxiaModeField:'h3ComfyWuxia',defaultWuxiaMode:false} : {}),
+          } : {}),
+          ...(option.value === relay.model ? {
+            endpoint: '/v1/video/generations', inputKinds: ['video'], outputKinds: ['video'],
+            maximumInputSeconds: relay.maxSeconds, maximumInputFps: relay.maxFps, maximumInputLongEdge: relay.longEdgeLimit,
+            scaleFactor: 2, exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'], detailField: 'relayVsrDetail', detail: relay.detail,
+          } : {}),
+          ...(dec06Videos.includes(option.value) && option.value !== relay.model ? {
+            sharedParameterContract: 'backend/src/shared/dec06MediaContract.json', endpoint: '/v1/video/generations',
+            ...(option.value === dec06.video.flash ? {
+              exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'], maximumInputSeconds: 60, inputLongEdgeExclusiveMax: 2560, outputLongEdge: 2560,
+            } : family.kind === 'vivix' ? { modeField: 'vivixMode', modes: ['auto', 'text', 'frame', 'reference'], seedField: 'vivixSeed' }
+              : { exactReferenceImages: option.value.endsWith('-i2v') ? 1 : 0, audioField: 'pixverseGenerateAudio' }),
+          } : {}),
+          ...(family.kind === 'happywan' ? {
+            sharedParameterContract: 'backend/src/shared/happyWanContract.mjs',
+            endpoint: '/v1/video/generations', promptMaxCharacters: happyWan.maxPromptCharacters,
+            audioField: 'happyWanGenerateAudio', defaultGenerateAudio: true,
+            inputMode: option.value.slice(-3), minimumReferenceImages: option.value.endsWith('-i2v') ? 1 : 0,
+            ...(option.value.endsWith('-r2v') ? {
+              minimumReferences: 1, referenceTaskTypeField: 'happyWanOperation',
+              referenceTaskTypes: option.value.includes('-prime-') ? ['reference', 'edit', 'extend'] : ['reference', 'edit'],
+              referenceDurationRange: { min: happyWan.reference.minSeconds, max: happyWan.reference.maxSeconds },
+            } : {}),
+          } : {}),
+          ...(family.kind === 'magi' ? {
+            sharedParameterContract: 'backend/src/shared/magi2Contract.mjs',
+            endpoint: '/v1/video/generations', fixedResolution: magi2.resolution,
+            promptMaxCharacters: magi2.maxPromptCharacters, modeField: 'magi2Mode', modes: magi2.modes,
+            audioField: 'magi2GenerateAudio', defaultGenerateAudio: true, seedField: 'magi2Seed',
+            referenceDurationRange: { min: magi2.reference.minSeconds, max: magi2.reference.maxSeconds },
+            maxReferenceSecondsPerKind: magi2.reference.totalSecondsPerKind,
+          } : {}),
           ...(family.kind==='heygen'?{sharedParameterContract:'backend/src/shared/nov21ModelsContract.mjs',endpoint:'/v1/video/generations',durationFromInput:true,defaultDuration:undefined,promptMaxCharacters:5000,avatarField:'heygenAvatar',voiceField:'heygenVoice',motionField:'heygenMotionPrompt',audioExcludesPromptAndVoice:true}:{}),
           ...(String(option.value).includes('-flash-') && family.kind === 'seedance25' ? {sharedParameterContract:'backend/src/shared/seedance25FlashContract.mjs',supportsDraft:false,referenceTaskTypes:['auto','reference','edit','extend'],referenceTaskTypeField:'seedance25ReferenceTaskType',referenceDuration:{min:2,max:30,totalMax:30}} : {}),
           ...(String(option.value).endsWith('-draft-to-video') ? { noPrompt: true, inputMode: 'completed-draft-task-id', draftTaskIdField: 'seedance25DraftTaskId', outputFormats: ['mp4','mov'], outputResolution: 'native1080p', sharedParameterContract: 'backend/src/shared/seedream55DraftContract.mjs' } : {}),
@@ -454,6 +548,10 @@ function buildRuntimeCatalog() {
   audio.push(
     modelEntry('audio', 'seedance-nz', seedanceNz.SEED_AUDIO_MODEL, seedanceNz.SEED_AUDIO_MODEL, 'seed-audio'),
     modelEntry('audio', 'seedance-nz', seedanceNz.WHISPER_MODEL, seedanceNz.WHISPER_MODEL, 'whisper'),
+    modelEntry('audio', 'seedance-nz', dec06.transcribe, 'MAI Transcribe 2.5', 'mai-transcribe', {
+      endpoint: '/v1/audio/transcriptions', synchronous: true, outputKinds: ['text'], responseFormats: ['json', 'verbose_json'],
+      timestampGranularities: ['segment', 'word'], speakerDiarization: true,
+    }),
     modelEntry('audio', 'seedance-nz', 'suno', 'Suno 31 项动作', 'suno'),
     modelEntry('audio', 'grok-oauth', 'xai-tts', 'Grok TTS', 'grok-oauth'),
     modelEntry('audio', 'grok-oauth', 'xai-stt', 'Grok STT', 'grok-oauth'),
@@ -474,6 +572,29 @@ function buildRuntimeCatalog() {
   }
   for (const model of seedanceNz.MINIMAX_AUDIO_MODELS || []) {
     audio.push(modelEntry('audio', 'seedance-nz', model, model, 'minimax'));
+  }
+  audio.push(modelEntry('audio', 'seedance-nz', seedTts3.model, 'Seed-TTS 3.0', 'seed-audio', {
+    tabLabel: 'Seed Audio',
+    sharedParameterContract: 'backend/src/shared/seedTts3Contract.json',
+    promptCharacters: { min: 1, max: seedTts3.promptMaxChars },
+    instructionsMaxChars: seedTts3.instructionsMaxChars,
+    defaultVoice: seedTts3.defaultVoice,
+    speed: seedTts3.speed,
+    format: seedTts3.format, sampleRate: seedTts3.sampleRate, channels: seedTts3.channels,
+    maxOutputs: 1, supportsReference: false,
+  }));
+  for (const model of dec02.audioModels) {
+    const a = dec02.contract.audio, dub = model === a.dub, split = model === a.split, vo = a.voiceOver.includes(model);
+    audio.push(modelEntry('audio','seedance-nz',model,model,'seed-audio',{
+      tabLabel:'Seed Audio',endpoint:dub?'/v1/video/generations':'/v1/audio/generations',
+      sharedParameterContract:'backend/src/shared/dec02MediaContract.json',
+      outputs:dub?['video','audio']:['audio'],orderedMultiOutput:dub||split,
+      requiredVideoInputs:dub||vo?1:0,
+      ...(dub?{languages:a.languages,dialogueEnhancement:a.enhancement}:{
+        promptCharacters:{min:1,max:5000}, formats:split?['wav','mp3']:a.formats,
+        ...(split?{exactAudioReferences:1,maxOutputs:6}:{sampleRates:a.sampleRates,maxAudioReferences:6,maxImageReferences:vo?0:1}),
+      }),
+    }));
   }
   for (const model of seedanceNz.MUREKA_BGM_MODELS || []) {
     audio.push(modelEntry('audio', 'seedance-nz', model, model, 'mureka', {
@@ -500,12 +621,17 @@ function buildRuntimeCatalog() {
     ...(model.startsWith('hitem')?{requestTypes:newModels.contract.hitem.requestTypes,resolutions:model.includes('portrait')?['1536pro']:newModels.contract.hitem.resolutions,face:{minimum:100000,maximum:2000000}}:{optionalControls:['topology','target_polycount','symmetry_mode',...newModels.contract.meshy.booleans.filter(field=>model!==newModels.contract.meshy.textModel||field!=='should_texture'),...(model===newModels.contract.meshy.textModel?['art_style','enable_prompt_expansion']:[])],...(model===newModels.contract.meshy.textModel?{prompt:{minLength:1,maxLength:newModels.contract.meshy.maxPromptCharacters},artStyles:newModels.contract.meshy.artStyles.filter(v=>v!=='api_default')}:{})})
   }));
   for (const model of seedanceNz.HUNYUAN3D_MODELS || []) {
+    const h = dec02.contract.hunyuan, v36=dec02.model3d.includes(model);
     actions.push(actionEntry('model3d', 'seedance-nz', model, model, 'hunyuan-3d', 'model3d', {
       tab: 'Hunyuan 3D',
       endpoint: '/v1/3d/generations',
-      orderedImageViews: model === seedanceNz.HUNYUAN3D_IMAGE_MODEL ? 8 : 0,
-      faceCount: { minimum: 10000, maximum: 1500000, default: 500000 },
-      generateTypes: [...(seedanceNz.HUNYUAN3D_GENERATE_TYPES || [])],
+      orderedImageViews: model === seedanceNz.HUNYUAN3D_IMAGE_MODEL || model === h.image ? 8 : 0,
+      faceCount: v36 ? { minimum: 1000, maximum: 2000000, default: h.defaultFaces } : { minimum: 10000, maximum: 1500000, default: 500000 },
+      generateTypes: v36 ? h.generateTypes : [...(seedanceNz.HUNYUAN3D_GENERATE_TYPES || [])],
+      ...(v36 ? { sharedParameterContract:'backend/src/shared/dec02MediaContract.json',
+        ...(model === h.image ? { viewOrder:['front',...h.views] } : {promptCharacters:{min:1,max:1024},styles:h.styles}),
+        textureFormats:h.textureFormats,textureResolutions:h.textureResolutions,preserveAllFiles:true,
+      } : {}),
       enablePbrDefault: false,
     }));
   }
@@ -551,7 +677,14 @@ function buildRuntimeCatalog() {
       item.label,
       'midjourney',
       item.result,
-      { summary: item.summary },
+      {
+        summary: item.summary,
+        ...(['midjourney-imagine', 'midjourney-edits'].includes(item.value) ? {
+          versions: [...midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.mainVersions, ...midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.nijiVersions],
+          nijiDefault: midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.nijiDefault,
+          niji8Unsupported: midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.niji8Unsupported,
+        } : {}),
+      },
     ));
   }
 

@@ -2,6 +2,7 @@ import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useL
 import { useTranslation } from 'react-i18next';
 import { registerCanvasActiveContext } from '../utils/agentActiveContext';
 import DesktopDataStorage from './DesktopDataStorage';
+import CanvasDatabaseUpgradeHelp from './CanvasDatabaseUpgradeHelp';
 import CanvasQuickAddMenu from './CanvasQuickAddMenu';
 import CanvasRestoreDialog from './CanvasRestoreDialog';
 import NodeDomLanguageBoundary from '../i18n/NodeDomLanguageBoundary';
@@ -4333,6 +4334,7 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
     canvasId: string;
     message: string;
     recovery: api.CanvasDatabaseRecoveryPlan | null;
+    versionMismatch?: api.CanvasDatabaseVersionMismatch | null;
   } | null>(null);
   const [canvasLoadAttempt, setCanvasLoadAttempt] = useState(0);
   const [canvasDatabaseRecoveryRunning, setCanvasDatabaseRecoveryRunning] = useState(false);
@@ -5545,6 +5547,7 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
           canvasId: requestedCanvasId,
           message,
           recovery: api.canvasDatabaseRecoveryPlanFromError(e),
+          versionMismatch: api.canvasDatabaseVersionMismatchFromError(e),
         });
         setActiveProjectId(null);
         setActiveCanvasRevision(0);
@@ -13310,8 +13313,13 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
       if (t === 'audio') {
         const a0 = typeof d.audioUrl === 'string' ? d.audioUrl : '';
         const a1 = typeof d.audioUrl_1 === 'string' ? d.audioUrl_1 : '';
-        if (!a0 && !a1) continue;
-        const sig = `suno:${a0}|${a1}`;
+        const dub15 = d.apiModel === 'dola-seed-audio-1.5-video-dubbing';
+        const aggregate15 = dub15 || d.apiModel === 'dola-seed-audio-1.5-separation';
+        const video15 = dub15 && typeof d.videoUrl === 'string' ? d.videoUrl : '';
+        const stems15: string[] = aggregate15 && Array.isArray(d.audioUrls)
+          ? d.audioUrls.filter((value: unknown) => typeof value === 'string' && value.length > 0) : [];
+        if (!a0 && !a1 && !video15) continue;
+        const sig = aggregate15 ? `seed15:${video15}|${stems15.join('|')}` : `suno:${a0}|${a1}`;
         if (autoOutputProcessedRef.current.get(n.id) === sig) continue;
         const usedHandles = new Set<string | null>();
         for (const e of edges) {
@@ -13320,10 +13328,11 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
         }
         const _srcRectSU = rectOf(n);
         const baseX = (n.position?.x ?? 0) + _srcRectSU.w + 80;
-        const need: Array<'audio-0' | 'audio-1'> = [];
+        const need: Array<'audio-0' | 'audio-1' | 'video'> = [];
         // null 默认占位则 audio-0 不重复创建（老连接兼容）
         if (a0 && !usedHandles.has('audio-0') && !usedHandles.has(null)) need.push('audio-0');
-        if (a1 && !usedHandles.has('audio-1')) need.push('audio-1');
+        if (!aggregate15 && a1 && !usedHandles.has('audio-1')) need.push('audio-1');
+        if (video15 && !usedHandles.has('video') && !usedHandles.has(null)) need.push('video');
         if (need.length === 0) { newSigPatches.push([n.id, sig]); continue; }
         newSigPatches.push([n.id, sig]);
         // v1.2.10.5: 整组防重叠
@@ -13343,7 +13352,9 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
             type: 'output',
             position: { x: baseX + _offSU.dx, y: baseY + i * 360 + _offSU.dy },
             data: outputMaterialPersistenceEnabled
-              ? buildPersistentOutputSnapshotData({ kind: 'audio', url: h === 'audio-0' ? a0 : a1 })
+              ? h === 'video' ? buildPersistentOutputSnapshotData({ kind: 'video', url: video15 })
+              : { ...buildPersistentOutputSnapshotData({ kind: 'audio', url: h === 'audio-0' ? a0 : a1 }),
+                ...(aggregate15 ? { audioUrls: stems15, directAudioUrls: stems15 } : {}) }
               : {}, // 不带 pickKind/pickIndex。由 useUpstreamMaterials/OutputNode collected 按 sourceHandle 滤
             selected: false,
           } as Node;
@@ -14475,6 +14486,7 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
         revision: activeCanvasRevision,
         flowCanvasId: initializedFlowCanvasId,
         error: loadFailure.message,
+        versionMismatch: loadFailure.versionMismatch,
       };
     }
     if (!loaded
@@ -14536,7 +14548,7 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
   const restoreCanonicalBackup = useCallback(async (
     failure: NonNullable<typeof canvasLoadFailure>,
   ) => {
-    if (!failure.recovery || canvasDatabaseRecoveryRunning) return;
+    if (failure.versionMismatch || !failure.recovery || canvasDatabaseRecoveryRunning) return;
     const confirmed = window.confirm(t('canvas:state.restoreBackupConfirm', {
       count: failure.recovery.potentiallyDiscardedWriteCount,
     }));
@@ -14551,7 +14563,7 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
       setCanvasLoadAttempt((attempt) => attempt + 1);
     } catch (error) {
       const message = error instanceof Error ? error.message : t('canvas:state.restoreBackupFailed');
-      setCanvasLoadFailure({ canvasId: failure.canvasId, message, recovery: null });
+      setCanvasLoadFailure({ canvasId: failure.canvasId, message, recovery: null, versionMismatch: api.canvasDatabaseVersionMismatchFromError(error) });
       logBus.warn(t('canvas:state.restoreBackupFailed') + '：' + message, '画布恢复');
     } finally {
       setCanvasDatabaseRecoveryRunning(false);
@@ -14588,40 +14600,46 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
           <div role="alert" className="max-w-lg rounded-2xl border border-red-500/40 bg-[var(--bg-secondary)]/95 p-6 text-center shadow-2xl">
             <LucideIcons.AlertTriangle className="mx-auto mb-3 text-red-500" size={30} aria-hidden="true" />
             <h2 className="text-base font-bold text-[var(--text-primary)]">{t('canvas:state.loadFailed')}</h2>
-            <p className="mt-2 break-words text-sm leading-6 text-[var(--text-secondary)]">{loadFailure.message}</p>
+            {!loadFailure.versionMismatch && (
+              <p className="mt-2 break-words text-sm leading-6 text-[var(--text-secondary)]">{loadFailure.message}</p>
+            )}
             <p className="mt-3 text-xs leading-5 text-[var(--text-secondary)]">{t('canvas:state.readOnlyUntilLoaded')}</p>
-            <DesktopDataStorage />
-            {loadFailure.recovery ? (
+            {loadFailure.versionMismatch
+              ? <CanvasDatabaseUpgradeHelp mismatch={loadFailure.versionMismatch} />
+              : <DesktopDataStorage />}
+            {!loadFailure.versionMismatch && loadFailure.recovery ? (
               <p className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-700 dark:text-amber-300">
                 {t('canvas:state.restoreBackupAvailable', {
                   count: loadFailure.recovery.potentiallyDiscardedWriteCount,
                 })}
               </p>
             ) : null}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                className="flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 text-sm font-bold text-white"
-                onClick={() => setCanvasLoadAttempt((attempt) => attempt + 1)}
-                disabled={canvasDatabaseRecoveryRunning}
-              >
-                <LucideIcons.RefreshCw size={16} aria-hidden="true" />
-                {t('canvas:state.retryLoad')}
-              </button>
-              {loadFailure.recovery ? (
+            {!loadFailure.versionMismatch && (
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
-                  className="flex h-10 items-center gap-2 rounded-lg bg-amber-600 px-5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
-                  onClick={() => void restoreCanonicalBackup(loadFailure)}
+                  className="flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 text-sm font-bold text-white"
+                  onClick={() => setCanvasLoadAttempt((attempt) => attempt + 1)}
                   disabled={canvasDatabaseRecoveryRunning}
                 >
-                  <LucideIcons.DatabaseBackup size={16} aria-hidden="true" />
-                  {canvasDatabaseRecoveryRunning
-                    ? t('canvas:state.restoringBackup')
-                    : t('canvas:state.restoreBackup')}
+                  <LucideIcons.RefreshCw size={16} aria-hidden="true" />
+                  {t('canvas:state.retryLoad')}
                 </button>
-              ) : null}
-            </div>
+                {loadFailure.recovery ? (
+                  <button
+                    type="button"
+                    className="flex h-10 items-center gap-2 rounded-lg bg-amber-600 px-5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
+                    onClick={() => void restoreCanonicalBackup(loadFailure)}
+                    disabled={canvasDatabaseRecoveryRunning}
+                  >
+                    <LucideIcons.DatabaseBackup size={16} aria-hidden="true" />
+                    {canvasDatabaseRecoveryRunning
+                      ? t('canvas:state.restoringBackup')
+                      : t('canvas:state.restoreBackup')}
+                  </button>
+                ) : null}
+              </div>
+            )}
           </div>
         ) : (
           <div role="status" className="flex items-center gap-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)]/90 px-5 py-4 text-sm">

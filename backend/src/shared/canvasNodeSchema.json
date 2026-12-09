@@ -2869,6 +2869,8 @@
             "enum": [
               "hunyuan3d-v3.1-text-to-3d",
               "hunyuan3d-v3.1-image-to-3d",
+              "hunyuan3d-v3.6-text-to-3d",
+              "hunyuan3d-v3.6-image-to-3d",
               "hitem3d-v2-image-to-3d",
               "hitem3d-v2-multi-image-to-3d",
               "hitem3d-portrait-v2.1-image-to-3d",
@@ -2906,6 +2908,9 @@
           "prompt": {
             "type": "string",
             "maxLength": 20000
+          },
+          "hunyuan36Params": {
+            "type": "object"
           },
           "faceCount": {
             "type": "integer",
@@ -3765,6 +3770,11 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "dec06AspectRatio": {"type": "string", "enum": ["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"]},
+          "dec06Resolution": {"type": "string", "enum": ["2k", "4k", "1K", "1.5K", "2K", "2.5K", "3.5K", "4K"]},
+          "dec06Quality": {"type": "string", "enum": ["low", "high"]},
+          "dec06Format": {"type": "string", "enum": ["jpeg", "png"]},
+          "dec06Seed": {"type": "integer"},
           "model": {
             "type": "string",
             "enum": [
@@ -3775,11 +3785,17 @@
               "gpt-image-2.6",
               "krea",
               "z-image",
+              "anima",
               "seedream-v5-pro",
               "seedream-layer-decomposition",
               "minimax-h3-image",
               "qwen-image-2.1-turbo",
-              "kling-v4-image"
+              "kling-v4-image",
+              "midjourney",
+              "comfyui-rmbg3-background-removal",
+              "comfyui-ben3-background-removal",
+              "comfyui-kandinsky-imagesr-2",
+              "recraft-v2"
             ]
           },
           "providerSource": {
@@ -3826,6 +3842,8 @@
               "krea-v3-t2i",
               "krea-v3-i2i",
               "z-image-t2i",
+              "Anima-v1-t2i",
+              "Anima-base-t2i",
               "seedream-v5.5-t2i",
               "seedream-v5.5-i2i",
               "dola-seedream-5.5-t2i",
@@ -3836,8 +3854,28 @@
               "qwen-image-2.1-turbo",
               "kling-v4-image",
               "mai-image-2-7",
-              "mai-image-2-7-flash"
+              "mai-image-2-7-flash",
+              "midjourney",
+              "comfyui-rmbg3-background-removal",
+              "comfyui-ben3-background-removal",
+              "comfyui-kandinsky-imagesr-2",
+              "flux-3.1-image",
+              "recraft-v2"
             ]
+          },
+          "mjNzVersion": {
+            "type": "string",
+            "enum": ["unset", "5", "5.1", "5.2", "6", "6.1", "7", "8", "8.1", "8.2", "niji 6", "niji 7", "niji 8"]
+          },
+          "mjNzNiji": { "type": "boolean" },
+          "mjNzAdvancedOpen": { "type": "boolean" },
+          "mjNzOperation": {
+            "type": "string",
+            "enum": ["midjourney-imagine", "midjourney-edits"]
+          },
+          "mjNzSpeed": {
+            "type": "string",
+            "enum": ["relax", "fast", "turbo"]
           },
           "aspectRatio": {
             "type": "string",
@@ -4249,6 +4287,10 @@
             "type": "string",
             "maxLength": 32000
           },
+          "animaRatio": {
+            "type": "string",
+            "enum": ["1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9"]
+          },
           "zImageRatio": {
             "type": "string",
             "enum": [
@@ -4513,6 +4555,11 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "relayVsrDetail": { "type": "number", "minimum": 0.5, "maximum": 1 },
+          "vivixMode": {"type": "string", "enum": ["auto", "text", "frame", "reference"]},
+          "vivixPeMode": {"type": "string", "enum": ["auto", "standard", "enhanced"]},
+          "vivixSeed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+          "pixverseGenerateAudio": {"type": "boolean"},
           "providerSource": {
             "type": "string",
             "enum": [
@@ -4562,7 +4609,17 @@
               "seedance-2.5-global-standard-t2v",
               "seedance-2.5-global-standard-i2v",
               "seedance-2.5-global-standard-multi",
-              "minimax-h3-comfyui-max"
+              "minimax-h3-comfyui-max",
+              "comfyui-flashvsr-plus-2k",
+              "comfyui-relayvsr-x2",
+              "vivix-w1.2-global",
+              "vivix-w1.2-global-auto",
+              "vivix-w1.2-global-fast",
+              "vivix-w1.2-global-ultrafast",
+              "pixverse-v6-max-global-i2v",
+              "pixverse-v6-max-global-t2v",
+              "pixverse-v6-max-i2v",
+              "pixverse-v6-max-t2v"
             ]
           },
           "ratio": {
@@ -4582,7 +4639,7 @@
           },
           "duration": {
             "type": "integer",
-            "minimum": 3,
+            "minimum": 1,
             "maximum": 30
           },
           "resolution": {
@@ -4597,7 +4654,9 @@
               "896p",
               "1088p",
               "1280p",
-              "1440p"
+              "1440p",
+              "360p",
+              "540p"
             ]
           },
           "reuseResult": {
@@ -4712,6 +4771,9 @@
             "minimum": -1,
             "maximum": 2147483647
           },
+          "h3ComfyWuxia": {
+            "type": "boolean"
+          },
           "h3ComfyDurationMode": {
             "type": "string",
             "enum": [
@@ -4744,6 +4806,18 @@
               345,
               362
             ]
+          },
+          "magi2Mode": {
+            "type": "string",
+            "enum": ["auto", "text", "frame", "reference"]
+          },
+          "magi2GenerateAudio": {
+            "type": "boolean"
+          },
+          "magi2Seed": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 2147483647
           },
           "heygenAvatar": {
             "type": "string",
@@ -5117,6 +5191,11 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "maiTranscribeFormat": {"type": "string", "enum": ["json", "verbose_json"]},
+          "maiLanguage": {"type": "string", "maxLength": 2},
+          "maiWords": {"type": "boolean"},
+          "maiSegments": {"type": "boolean"},
+          "maiDiarize": {"type": "boolean"},
           "audioProviderMode": {
             "type": "string",
             "enum": [
@@ -5126,7 +5205,8 @@
               "qwen3-tts",
               "minimax",
               "mureka",
-              "gemini-tts"
+              "gemini-tts",
+              "mai-transcribe"
             ]
           },
           "sunoPlatform": {
@@ -5141,11 +5221,31 @@
             "enum": [
               "doubao-seed-audio-1.0",
               "doubao-voice-clone",
-              "doubao-seed-icl-2.0"
+              "doubao-seed-icl-2.0",
+              "bytedance-seed/seed-tts-3-0",
+              "dola-seed-audio-1.5",
+              "dola-seed-audio-1.5-video-dubbing",
+              "dola-seed-audio-1.5-separation",
+              "dola-seed-audio-1.5-video-voice-over",
+              "doubao-seed-audio-1.5-video-voice-over"
             ]
+          },
+          "seedAudio15Params": {
+            "type": "object"
           },
           "seedAudioSpeaker": {
             "type": "string"
+          },
+          "seedTts3Voice": {
+            "type": "string"
+          },
+          "seedTts3Instructions": {
+            "type": "string"
+          },
+          "seedTts3Speed": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2
           },
           "doubaoVoiceParams": {
             "type": "object",

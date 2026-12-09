@@ -10,17 +10,19 @@ export function createH3TurboContract(contract) {
   const refs = value => { if (value === undefined) return []; if (!Array.isArray(value) || value.some(url => typeof url !== 'string' || !url.trim())) fail('references'); return [...value]; };
   function build(request) {
     const spec = profile(request.model); if (!spec) fail('model');
+    if (request.wuxia !== undefined && (!spec.wuxiaToggle || typeof request.wuxia !== 'boolean')) fail('wuxia');
     const video = videoModels.includes(spec.model);
     const prompt = typeof request.prompt === 'string' ? request.prompt.trim() : '';
-    if (!prompt || spec.promptBytes && new TextEncoder().encode(prompt).length > spec.promptBytes) fail('prompt');
+    if (spec.noPrompt ? !!prompt : (!prompt || spec.promptBytes && new TextEncoder().encode(prompt).length > spec.promptBytes)) fail('prompt');
     const images = refs(request.images), audios = refs(request.audios), videos = refs(request.videos);
     if (images.length > spec.maxImages || images.length < (spec.minImages || 0) || audios.length > (spec.maxAudios || 0) || audios.length < (spec.minAudios || 0) || videos.length > (spec.maxVideos || 0) || videos.length < (spec.minVideos || 0)) fail('references');
     if (spec.audioNeedsImage && audios.length && !images.length || spec.videoNeedsImage && videos.length && !images.length) fail('image-required');
     const resolution = request.resolution ?? spec.defaultResolution, ratio = request.ratio ?? spec.ratios[0];
     if (!spec.resolutions.includes(resolution) || !video && resolution === '720p' && !images.length) fail('resolution');
     if (!ratios(spec, resolution).includes(ratio)) fail('ratio');
-    const metadata = { ...(spec.token ? {} : {resolution}), ratio };
-    const payload = { model: spec.model, prompt, ...(images.length ? { images } : {}), metadata };
+    const metadata = spec.noPrompt ? {} : { ...(spec.token ? {} : {resolution}), ratio };
+    if (spec.wuxiaToggle && request.wuxia === true) metadata.wuxia = true;
+    const payload = { model: spec.model, ...(spec.noPrompt ? {} : {prompt}), ...(images.length ? { images } : {}), metadata };
     if (video) {
       if (request.frames !== undefined) {
         if (!spec.frames || !frames.includes(request.frames) || request.seconds !== undefined) fail('frames');

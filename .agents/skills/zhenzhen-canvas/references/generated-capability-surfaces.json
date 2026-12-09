@@ -6,7 +6,7 @@
     "capabilityGraph": "tools/zcanvas-cli/generated/creative-capability-graph.json"
   },
   "sourceDigest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-  "capabilityGraphDigest": "ea0e0d4dee7c2bf91ac420c52b1b737af7352958abb17fafb56382b2e5abf4ea",
+  "capabilityGraphDigest": "9aef908ce3b5a668fb0b2c696516791f0959c978967730a95446cac26aee7ae8",
   "counts": {
     "capabilities": 39,
     "agentTools": 39,
